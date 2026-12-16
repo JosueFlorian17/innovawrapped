@@ -128,7 +128,7 @@ export const SummarySlide: React.FC<SummarySlideProps> = ({
         const scale = Math.max(pw / img.naturalWidth, ph / img.naturalHeight);
         const dw = img.naturalWidth * scale;
         const dh = img.naturalHeight * scale;
-        ctx.drawImage(img, px + (pw - dw) / 2, py + (ph - dh) / 2, dw, dh);
+        ctx.drawImage(img, px + (pw - dw) / 2, py + (ph - dh) * 0.18, dw, dh);
         ctx.restore();
       }
       ctx.strokeStyle = activeAccent;
@@ -335,7 +335,13 @@ export const SummarySlide: React.FC<SummarySlideProps> = ({
             <img
               src={assetUrl('photos/group-final.jpg')}
               alt="Equipo InnovaLab 2026"
-              style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
+              style={{
+                width: '100%',
+                height: '100%',
+                objectFit: 'cover',
+                objectPosition: '50% 18%',
+                display: 'block',
+              }}
             />
           </div>
         </div>
