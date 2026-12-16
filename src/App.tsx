@@ -85,7 +85,6 @@ export function App() {
       { id: 'teaser-team', variant: 'teaser' },
       { id: 'team-overview', variant: 'team' },
       ...memberSlides,
-      { id: 'fun-superlatives', variant: 'personality' },
       { id: 'paintball-honor', variant: 'team' },
       { id: 'teaser-finale', variant: 'teaser' },
       { id: 'summary', variant: 'summary' },
@@ -427,8 +426,6 @@ export function App() {
             onSelectMember={(mIdx) => goToSlide(firstMemberSlideIdx + mIdx)}
           />
         );
-      case 'fun-superlatives':
-        return <FunSlide variant="superlatives" isSober={isSober} />;
       case 'paintball-honor':
         return <PaintballHonorSlide />;
       case 'teaser-finale':
