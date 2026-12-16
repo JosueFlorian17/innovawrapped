@@ -92,10 +92,10 @@ export function App() {
   const [isFullscreen, setIsFullscreen] = useState(false);
 
   const [grantVotes, setGrantVotes] = useState<Record<string, number>>({
-    '2': 0,
-    '4': 0,
-    '6': 0,
-    '9': 0,
+    '15': 0,
+    '25': 0,
+    '40': 0,
+    '55': 0,
   });
   const [toolsVotes, setToolsVotes] = useState<Record<string, number>>({
     python: 0,
@@ -269,7 +269,7 @@ export function App() {
   };
 
   const handleRestart = () => {
-    setGrantVotes({ '2': 0, '4': 0, '6': 0, '9': 0 });
+    setGrantVotes({ '15': 0, '25': 0, '40': 0, '55': 0 });
     setToolsVotes({ python: 0, r: 0, sql: 0, cafe: 0 });
     setToolsFirstVoteAt(null);
     setToolsRevealed(false);

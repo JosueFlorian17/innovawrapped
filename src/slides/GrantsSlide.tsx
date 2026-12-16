@@ -26,13 +26,14 @@ export const GrantsSlide: React.FC<GrantsSlideProps> = ({
   }
 
   let guessFeedback = '';
+  const realRate = Math.round(grants.successRate);
   if (topGuess !== null && topCount > 0) {
-    if (topGuess === grants.won) {
-      guessFeedback = `¡Le atinaron! La mayoría apostó por ${topGuess} grants`;
-    } else if (grants.won > topGuess) {
-      guessFeedback = `La mayoría apostó por ${topGuess} · ¡Superamos la apuesta!`;
+    if (topGuess === realRate) {
+      guessFeedback = `¡Le atinaron! Apostaron por ${topGuess}% de éxito`;
+    } else if (realRate > topGuess) {
+      guessFeedback = `Apostaron por ${topGuess}% · ¡Superamos la apuesta (${realRate}%)!`;
     } else {
-      guessFeedback = `La mayoría apostó por ${topGuess} · ¡Casi, fueron ${grants.won} grants!`;
+      guessFeedback = `Apostaron por ${topGuess}% · ¡Casi, fue ${realRate}% (${grants.won} grants)!`;
     }
   }
 

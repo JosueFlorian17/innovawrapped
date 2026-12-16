@@ -9,7 +9,7 @@ interface GrantGuessSlideProps {
   isSober?: boolean;
 }
 
-const GUESS_CHOICES = [2, 4, 6, 9];
+const GUESS_CHOICES = [15, 25, 40, 55];
 
 export const GrantGuessSlide: React.FC<GrantGuessSlideProps> = ({
   grantVotes,
@@ -60,12 +60,12 @@ export const GrantGuessSlide: React.FC<GrantGuessSlideProps> = ({
             fontSize: 'clamp(1.85rem, 4.8vw, 3.3rem)',
             fontWeight: 900,
             lineHeight: 1.04,
-            maxWidth: 680,
+            maxWidth: 700,
           }}
         >
           Postulamos a <span style={{ color: '#66d8c1' }}>{WRAPPED_DATA.grants.applied} grants</span>.
           <br />
-          ¿Cuántos crees que ganamos?
+          ¿Qué porcentaje crees que ganamos?
         </h2>
       </motion.div>
 
@@ -81,22 +81,22 @@ export const GrantGuessSlide: React.FC<GrantGuessSlideProps> = ({
           justifyContent: 'center',
         }}
       >
-        {GUESS_CHOICES.map((num, idx) => {
-          const count = grantVotes[String(num)] ?? 0;
-          const pct = totalVotes > 0 ? Math.round((count / totalVotes) * 100) : 0;
+        {GUESS_CHOICES.map((pctChoice, idx) => {
+          const count = grantVotes[String(pctChoice)] ?? 0;
+          const voteShare = totalVotes > 0 ? Math.round((count / totalVotes) * 100) : 0;
           const isLeading = totalVotes > 0 && count === maxVotes;
-          const isMyChoice = myVote === num;
+          const isMyChoice = myVote === pctChoice;
 
           return (
             <motion.button
-              key={num}
+              key={pctChoice}
               type="button"
               initial={{ opacity: 0, scale: 0.8 }}
               animate={{ opacity: 1, scale: 1 }}
               transition={{ delay: 0.14 + idx * 0.06, type: 'spring', stiffness: 180 }}
               whileHover={{ scale: 1.05 }}
               whileTap={{ scale: 0.94 }}
-              onClick={() => handleVote(num)}
+              onClick={() => handleVote(pctChoice)}
               style={{
                 cursor: 'pointer',
                 position: 'relative',
@@ -147,12 +147,12 @@ export const GrantGuessSlide: React.FC<GrantGuessSlideProps> = ({
 
               <span
                 className="font-display"
-                style={{ fontSize: 'clamp(1.55rem, 3.6vw, 2.3rem)', fontWeight: 900, lineHeight: 1 }}
+                style={{ fontSize: 'clamp(1.45rem, 3.4vw, 2.15rem)', fontWeight: 900, lineHeight: 1 }}
               >
-                {num}
+                {pctChoice}%
               </span>
               <span style={{ fontSize: '0.72rem', fontWeight: 800, opacity: 0.88 }}>
-                {pct}% ({count})
+                {voteShare}% ({count})
               </span>
             </motion.button>
           );
@@ -161,10 +161,10 @@ export const GrantGuessSlide: React.FC<GrantGuessSlideProps> = ({
 
       <p style={{ fontSize: '0.9rem', color: myVote !== null ? '#66d8c1' : 'rgba(247,255,252,0.78)', fontWeight: 700 }}>
         {myVote !== null
-          ? `✓ Votaste por ${myVote} grants · ${totalVotes} ${totalVotes === 1 ? 'voto en sala' : 'votos en sala'}`
+          ? `✓ Votaste por ${myVote}% · ${totalVotes} ${totalVotes === 1 ? 'voto' : 'votos'}`
           : totalVotes > 0
-          ? `${totalVotes} ${totalVotes === 1 ? 'voto en sala' : 'votos en sala'} · Toca un número para votar`
-          : 'Toca un número para enviar tu voto'}
+          ? `${totalVotes} ${totalVotes === 1 ? 'voto' : 'votos'} · Toca un porcentaje para votar`
+          : 'Toca un porcentaje para enviar tu voto'}
       </p>
     </div>
   );
