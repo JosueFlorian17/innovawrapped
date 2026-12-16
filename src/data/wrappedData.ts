@@ -1,0 +1,621 @@
+import { assetUrl } from '../utils/asset';
+
+export interface PaperItem {
+  id: string;
+  title: string;
+  journal: string;
+  quartile: 'Q1' | 'Q2';
+  pillar: 'Análisis Espacial' | 'Evidencia para el Cambio' | 'Ciencia de Datos' | 'IA en Salud';
+  month: string;
+  citations: number;
+}
+
+export interface GrantItem {
+  id: string;
+  title: string;
+  funder: string;
+  amount: string;
+  status: 'Ganado' | 'En evaluación' | 'Postulado';
+  pillar: string;
+}
+
+export interface CoreItem {
+  id: string;
+  name: string;
+  subtitle: string;
+  status: 'cerrado' | 'abierto';
+  progress: number;
+  highlight: string;
+  lead: string;
+}
+
+export type MemberMotif =
+  | 'fellowship'
+  | 'dream-msc'
+  | 'love'
+  | 'thesis'
+  | 'hydro'
+  | 'honor'
+  | 'diplomacy'
+  | 'teaching'
+  | 'welcome'
+  | 'phd';
+
+export interface TeamMember {
+  id: string;
+  name: string;
+  role: string;
+  photo: string;
+  badge: string;
+  motif: MemberMotif;
+  topMetricLabel: string;
+  topMetricValue: string;
+  headlineAchievement: string;
+  mainAchievement: string;
+  stats: { label: string; value: string }[];
+  accentColor: string;
+}
+
+export const WRAPPED_DATA = {
+  year: 2026,
+  labName: 'InnovaLab',
+  tagline: 'Datos, ciencia e impacto territorial desde el Perú hacia el mundo',
+  pillars: [
+    { num: '01', label: 'Análisis Espacial' },
+    { num: '02', label: 'Evidencia para el Cambio' },
+    { num: '03', label: 'Ciencia de Datos' },
+    { num: '04', label: 'IA en Salud' },
+  ],
+  impact: {
+    districts: 12,
+    kmTraveled: '4,820',
+    genomes: 450,
+    ruralClinics: 3,
+    campusGraduates: 120,
+    workshops: 18,
+  },
+  personality: {
+    title: 'El Explorador Territorial',
+    code: 'AECI',
+    description:
+      'Conviertes mapas amazónicos, modelos predictivos y vigilancia genómica en decisiones reales de salud pública.',
+    traits: ['Análisis Espacial', 'Evidencia', 'Ciencia de Datos', 'IA en Salud'],
+  },
+  papers: {
+    total: 18,
+    q1Count: 14,
+    q2Count: 4,
+    coauthors: 46,
+    citations: 312,
+    topJournal: 'The Lancet Regional Health',
+    featured: [
+      {
+        id: 'p1',
+        title: 'Dinámica espacial y vulnerabilidad climática de arbovirosis en la Amazonía peruana',
+        journal: 'The Lancet Regional Health – Americas',
+        quartile: 'Q1',
+        pillar: 'Análisis Espacial',
+        month: 'Marzo',
+        citations: 64,
+      },
+      {
+        id: 'p2',
+        title: 'Deep learning multimodal para alerta temprana de brotes de dengue con anomalías climáticas',
+        journal: 'PLOS Computational Biology',
+        quartile: 'Q1',
+        pillar: 'IA en Salud',
+        month: 'Junio',
+        citations: 52,
+      },
+      {
+        id: 'p3',
+        title: 'Vigilancia genómica y monitoreo ambiental en corredores andino-amazónicos',
+        journal: 'Nature Communications',
+        quartile: 'Q1',
+        pillar: 'Ciencia de Datos',
+        month: 'Septiembre',
+        citations: 81,
+      },
+      {
+        id: 'p4',
+        title: 'Evidencia territorial equitativa para fortalecer la atención primaria en Loreto',
+        journal: 'BMJ Global Health',
+        quartile: 'Q1',
+        pillar: 'Evidencia para el Cambio',
+        month: 'Noviembre',
+        citations: 39,
+      },
+    ] as PaperItem[],
+  },
+  grants: {
+    applied: 24,
+    won: 6,
+    inReview: 8,
+    successRate: 25.0,
+    totalFunding: '$1.85M',
+    fundingSublabel: 'USD captados en 2026',
+    featuredWon: [
+      {
+        id: 'g1',
+        title: 'Climate-Resilient Health Observatory in Amazonia',
+        funder: 'Wellcome Trust',
+        amount: '$680K',
+        status: 'Ganado',
+        pillar: 'Análisis Espacial',
+      },
+      {
+        id: 'g2',
+        title: 'Training Program in Data Science for Global Health',
+        funder: 'NIH / Fogarty D43',
+        amount: '$420K',
+        status: 'Ganado',
+        pillar: 'InnovaLab Campus',
+      },
+      {
+        id: 'g3',
+        title: 'IA Diagnóstica Offline para Postas Rurales',
+        funder: 'IDRC Canada',
+        amount: '$310K',
+        status: 'Ganado',
+        pillar: 'IA en Salud',
+      },
+      {
+        id: 'g4',
+        title: 'Vigilancia Genómica de Patógenos Emergentes',
+        funder: 'ProCiencia – CONCYTEC',
+        amount: '$240K',
+        status: 'Ganado',
+        pillar: 'Ciencia de Datos',
+      },
+      {
+        id: 'g5',
+        title: 'Red de Evidencia Territorial para Políticas Locales',
+        funder: 'Grand Challenges',
+        amount: '$140K',
+        status: 'Ganado',
+        pillar: 'Evidencia para el Cambio',
+      },
+      {
+        id: 'g6',
+        title: 'Fondo Semilla Innovación Interdisciplinaria',
+        funder: 'UPCH Investigación',
+        amount: '$60K',
+        status: 'Ganado',
+        pillar: 'Ciencia de Datos',
+      },
+    ] as GrantItem[],
+  },
+  cores: {
+    closedCount: 5,
+    openCount: 4,
+    closed: [
+      {
+        id: 'c1',
+        name: 'Core AmazoníaGeo',
+        subtitle: 'Atlas geoespacial de riesgo climático y acceso a salud',
+        status: 'cerrado',
+        progress: 100,
+        highlight: '12 distritos mapeados · 100% entregado',
+        lead: 'Dra. Camila Mendoza',
+      },
+      {
+        id: 'c2',
+        name: 'Core DengueAlert v1',
+        subtitle: 'Motor predictivo de brotes a 4 semanas en Loreto y Ucayali',
+        status: 'cerrado',
+        progress: 100,
+        highlight: '4 redes de salud integradas',
+        lead: 'Ing. Mateo Quispe',
+      },
+      {
+        id: 'c3',
+        name: 'Core EpiGenoma 25',
+        subtitle: 'Pipeline bioinformático automatizado de secuenciación',
+        status: 'cerrado',
+        progress: 100,
+        highlight: '450 genomas analizados en tiempo récord',
+        lead: 'MSc. Diego Rojas',
+      },
+      {
+        id: 'c4',
+        name: 'Core AguaLimpia Data',
+        subtitle: 'Observatorio abierto de calidad hídrica comunitaria',
+        status: 'cerrado',
+        progress: 100,
+        highlight: 'Repositorio Open Data publicado',
+        lead: 'Dra. Lucía Paredes',
+      },
+      {
+        id: 'c5',
+        name: 'Core Campus Cohorte I',
+        subtitle: 'Programa intensivo de Ciencia de Datos en Salud',
+        status: 'cerrado',
+        progress: 100,
+        highlight: '120 investigadores certificados',
+        lead: 'Dr. Andrés Salcedo',
+      },
+    ] as CoreItem[],
+    open: [
+      {
+        id: 'o1',
+        name: 'Core IA Diagnóstica Rural',
+        subtitle: 'Modelos edge-AI offline para microscopía en postas médicas',
+        status: 'abierto',
+        progress: 68,
+        highlight: 'En validación clínica en 3 postas',
+        lead: 'Ing. Valeria Huamán',
+      },
+      {
+        id: 'o2',
+        name: 'Core OneHealth Frontera',
+        subtitle: 'Imágenes satelitales + movilidad humana en triple frontera',
+        status: 'abierto',
+        progress: 54,
+        highlight: 'Campaña de campo Q1–Q2 2027',
+        lead: 'Dra. Camila Mendoza',
+      },
+      {
+        id: 'o3',
+        name: 'Core DataLake Salud-Perú',
+        subtitle: 'Infraestructura interoperable FHIR + capas GIS nacionales',
+        status: 'abierto',
+        progress: 42,
+        highlight: 'Arquitectura cloud en despliegue',
+        lead: 'Ing. Mateo Quispe',
+      },
+      {
+        id: 'o4',
+        name: 'Core Resiliencia Climática',
+        subtitle: 'Gemelo digital de olas de calor y expansión vectorial',
+        status: 'abierto',
+        progress: 30,
+        highlight: 'Consorcio internacional activo',
+        lead: 'Dra. Lucía Paredes',
+      },
+    ] as CoreItem[],
+  },
+  team: [
+    {
+      id: 'gabriel',
+      name: 'Gabriel',
+      role: 'Bellagio Center Residency',
+      photo: assetUrl('team/member-2.jpg'),
+      badge: 'Fellow en Bellagio',
+      motif: 'fellowship',
+      topMetricLabel: 'Rockefeller Foundation · Italia',
+      topMetricValue: 'Bellagio Fellow',
+      headlineAchievement: 'FELLOW EN EL BELLAGIO CENTER RESIDENCY PROGRAM, ITALIA',
+      mainAchievement:
+        'Fue Fellow en el Bellagio Center Residency Program de la Rockefeller Foundation en Bellagio, Italia.',
+      stats: [
+        { label: 'Residencia', value: 'Italia' },
+        { label: 'Fundación', value: 'Rockefeller' },
+        { label: 'Logro', value: 'Fellow' },
+      ],
+      accentColor: '#66d8c1',
+    },
+    {
+      id: 'lucia',
+      name: 'Lucía',
+      role: 'Próxima Maestría',
+      photo: assetUrl('team/member-3.jpg'),
+      badge: 'Rumbo a la Maestría',
+      motif: 'dream-msc',
+      topMetricLabel: 'Meta académica 2026',
+      topMetricValue: 'Programa Ideal',
+      headlineAchievement: 'ENCONTRÓ EL PROGRAMA DE SUS SUEÑOS PARA UNA MAESTRÍA',
+      mainAchievement:
+        'Encontró el programa de sus sueños para cursar su maestría.',
+      stats: [
+        { label: 'Etapa', value: 'Maestría' },
+        { label: 'Estado', value: 'Elegido' },
+        { label: 'Año', value: '2026' },
+      ],
+      accentColor: '#c4a7f5',
+    },
+    {
+      id: 'penny',
+      name: 'Penny',
+      role: 'Investigadora InnovaLab',
+      photo: assetUrl('team/member-1.jpg'),
+      badge: 'Recién Casada & 1er Paper',
+      motif: 'love',
+      topMetricLabel: 'Doble celebración 2026',
+      topMetricValue: 'Boda & 1er Paper',
+      headlineAchievement: 'SE CASÓ CON FERNANDO Y PUBLICÓ POR PRIMERA VEZ CON EL LAB',
+      mainAchievement:
+        'Se casó con Fernando y publicó por primera vez con el laboratorio.',
+      stats: [
+        { label: 'Boda', value: 'Fernando' },
+        { label: 'Publicación', value: '1ra' },
+        { label: 'Equipo', value: 'InnovaLab' },
+      ],
+      accentColor: '#c4a7f5',
+    },
+    {
+      id: 'bryan',
+      name: 'Bryan',
+      role: 'Investigador InnovaLab',
+      photo: assetUrl('team/member-4.jpg'),
+      badge: 'Doble Sustentación',
+      motif: 'thesis',
+      topMetricLabel: 'Tesis sustentadas en 2026',
+      topMetricValue: '2 Tesis',
+      headlineAchievement: 'SUSTENTÓ SUS DOS TESIS EN UN SOLO AÑO',
+      mainAchievement:
+        'Sustentó sus dos tesis con éxito este año.',
+      stats: [
+        { label: 'Tesis', value: '2' },
+        { label: 'Aprobadas', value: '100%' },
+        { label: 'Récord', value: '2026' },
+      ],
+      accentColor: '#46f0c8',
+    },
+    {
+      id: 'yoma',
+      name: 'Yoma',
+      role: 'Investigadora & Maestranda',
+      photo: assetUrl('team/member-5.jpg'),
+      badge: 'Congreso & Maestría',
+      motif: 'dream-msc',
+      topMetricLabel: 'Doble salto internacional',
+      topMetricValue: 'Congreso + MSc',
+      headlineAchievement: 'PRIMER CONGRESO INTERNACIONAL Y COMIENZO DE MAESTRÍA',
+      mainAchievement:
+        'Participó en su primer congreso internacional y comenzó la maestría.',
+      stats: [
+        { label: 'Congreso', value: '1ro Intl.' },
+        { label: 'Posgrado', value: 'Maestría' },
+        { label: 'Impulso', value: '100%' },
+      ],
+      accentColor: '#66d8c1',
+    },
+    {
+      id: 'anthony',
+      name: 'Anthony',
+      role: 'Investigador & Desarrollador',
+      photo: assetUrl('team/member-2.jpg'),
+      badge: 'Open Source & Paper',
+      motif: 'hydro',
+      topMetricLabel: 'Paquete & Publicación',
+      topMetricValue: 'land4health',
+      headlineAchievement: 'PUBLICÓ EL PAQUETE LAND4HEALTH Y EL PAPER DE HYDROBASINS',
+      mainAchievement:
+        'Publicó el paquete land4health y el paper de HydroBASINS.',
+      stats: [
+        { label: 'Paquete', value: 'land4health' },
+        { label: 'Paper', value: 'HydroBASINS' },
+        { label: 'Código', value: 'Open' },
+      ],
+      accentColor: '#46f0c8',
+    },
+    {
+      id: 'gaby',
+      name: 'Gaby',
+      role: 'Ciencias Sociales',
+      photo: assetUrl('team/member-1.jpg'),
+      badge: 'Primer Puesto ♥',
+      motif: 'honor',
+      topMetricLabel: 'Reconocimiento Académico',
+      topMetricValue: '1er Puesto ♥',
+      headlineAchievement: 'RECONOCIDA COMO PRIMER PUESTO DE CIENCIAS SOCIALES ♥',
+      mainAchievement:
+        'Fue reconocida como primer puesto de Ciencias Sociales ♥.',
+      stats: [
+        { label: 'Puesto', value: '#1' },
+        { label: 'Área', value: 'CC.SS.' },
+        { label: 'Mérito', value: '♥' },
+      ],
+      accentColor: '#c4a7f5',
+    },
+    {
+      id: 'josue',
+      name: 'Josué',
+      role: 'Egresado 2026',
+      photo: assetUrl('team/member-4.jpg'),
+      badge: 'Carrera Concluida',
+      motif: 'thesis',
+      topMetricLabel: 'Meta universitaria',
+      topMetricValue: '¡Graduado!',
+      headlineAchievement: 'ACABÓ LA CARRERA ESTE 2026',
+      mainAchievement:
+        'Culminó exitosamente toda su carrera universitaria.',
+      stats: [
+        { label: 'Carrera', value: '100%' },
+        { label: 'Etapa', value: 'Egresado' },
+        { label: 'Año', value: '2026' },
+      ],
+      accentColor: '#66d8c1',
+    },
+    {
+      id: 'cams',
+      name: 'Cams',
+      role: 'Egresada & Internado',
+      photo: assetUrl('team/member-5.jpg'),
+      badge: 'Carrera + Internado',
+      motif: 'thesis',
+      topMetricLabel: 'Doble meta cumplida',
+      topMetricValue: '2 / 2',
+      headlineAchievement: 'ACABÓ LA CARRERA Y SU INTERNADO',
+      mainAchievement:
+        'Acabó la carrera universitaria y culminó su internado.',
+      stats: [
+        { label: 'Carrera', value: 'Lista' },
+        { label: 'Internado', value: 'Listo' },
+        { label: 'Esfuerzo', value: '100%' },
+      ],
+      accentColor: '#46f0c8',
+    },
+    {
+      id: 'dill',
+      name: 'Dill',
+      role: 'Magíster 2026',
+      photo: assetUrl('team/member-6.jpg'),
+      badge: 'Tesis de Maestría',
+      motif: 'dream-msc',
+      topMetricLabel: 'Grado académico',
+      topMetricValue: 'Magíster',
+      headlineAchievement: 'SUSTENTÓ SU TESIS DE MAESTRÍA',
+      mainAchievement:
+        'Sustentó con éxito su tesis de maestría.',
+      stats: [
+        { label: 'Tesis', value: 'Maestría' },
+        { label: 'Estado', value: 'Sustentada' },
+        { label: 'Año', value: '2026' },
+      ],
+      accentColor: '#c4a7f5',
+    },
+    {
+      id: 'james',
+      name: 'James',
+      role: 'Calidad de Datos',
+      photo: assetUrl('team/member-2.jpg'),
+      badge: 'Guardián del Dato',
+      motif: 'hydro',
+      topMetricLabel: 'Cobertura de monitoreo',
+      topMetricValue: '100% Estaciones',
+      headlineAchievement: 'CONTRIBUYÓ CON LA CALIDAD DE DATOS DE TODAS LAS ESTACIONES',
+      mainAchievement:
+        'Contribuyó decisivamente con la calidad de los datos de todas las estaciones.',
+      stats: [
+        { label: 'Estaciones', value: 'Todas' },
+        { label: 'Calidad', value: 'QA/QC' },
+        { label: 'Impacto', value: 'Clave' },
+      ],
+      accentColor: '#66d8c1',
+    },
+    {
+      id: 'jl',
+      name: 'JL',
+      role: 'Investigador InnovaLab',
+      photo: assetUrl('team/member-4.jpg'),
+      badge: 'Recién Casado',
+      motif: 'love',
+      topMetricLabel: 'Hito de vida 2026',
+      topMetricValue: 'JL & Judith',
+      headlineAchievement: 'SE CASÓ CON JUDITH EN 2026',
+      mainAchievement:
+        'Se casó con Judith — ¡celebrando este nuevo capítulo en el laboratorio!',
+      stats: [
+        { label: 'Pareja', value: 'Judith' },
+        { label: 'Capítulo', value: 'Nuevo' },
+        { label: 'Año', value: '2026' },
+      ],
+      accentColor: '#c4a7f5',
+    },
+    {
+      id: 'kao',
+      name: 'Kao',
+      role: 'Bachiller & Diplomacia',
+      photo: assetUrl('team/member-3.jpg'),
+      badge: 'Rumbo a la Diplomacia',
+      motif: 'diplomacy',
+      topMetricLabel: 'Grado y nueva meta',
+      topMetricValue: 'Bachiller',
+      headlineAchievement: 'OBTUVO GRADO DE BACHILLER Y SE PREPARA PARA LA ACADEMIA DIPLOMÁTICA',
+      mainAchievement:
+        'Obtuvo su grado de bachiller y comenzó a prepararse para la Academia Diplomática.',
+      stats: [
+        { label: 'Grado', value: 'Bachiller' },
+        { label: 'Meta', value: 'Diplomacia' },
+        { label: 'Enfoque', value: '100%' },
+      ],
+      accentColor: '#46f0c8',
+    },
+    {
+      id: 'oscar',
+      name: 'Óscar',
+      role: 'Ciencia Política · UNMSM',
+      photo: assetUrl('team/member-6.jpg'),
+      badge: 'Cátedra de Posgrado',
+      motif: 'teaching',
+      topMetricLabel: 'Universidad Nacional Mayor de San Marcos',
+      topMetricValue: 'Posgrado',
+      headlineAchievement: 'ASUMIÓ ASISTENCIA DE CÁTEDRA EN POSGRADO EN CIENCIA POLÍTICA EN SAN MARCOS',
+      mainAchievement:
+        'Asumió el cargo de asistencia de cátedra en un curso de posgrado en Ciencia Política en San Marcos.',
+      stats: [
+        { label: 'Nivel', value: 'Posgrado' },
+        { label: 'Casa', value: 'San Marcos' },
+        { label: 'Área', value: 'Ciencia Pol.' },
+      ],
+      accentColor: '#66d8c1',
+    },
+    {
+      id: 'yando',
+      name: 'Yando',
+      role: 'Internado Culminado',
+      photo: assetUrl('team/member-2.jpg'),
+      badge: '¡Internado Completo!',
+      motif: 'thesis',
+      topMetricLabel: 'Logro clínico & profesional',
+      topMetricValue: '¡Listo!',
+      headlineAchievement: 'ACABÓ EL INTERNADO!!',
+      mainAchievement:
+        'Acabó el internado con toda la energía.',
+      stats: [
+        { label: 'Internado', value: '100%' },
+        { label: 'Guardias', value: 'Superadas' },
+        { label: 'Año', value: '2026' },
+      ],
+      accentColor: '#46f0c8',
+    },
+    {
+      id: 'humberto',
+      name: 'Humberto',
+      role: 'Nuevo Integrante',
+      photo: assetUrl('team/member-4.jpg'),
+      badge: 'Bienvenido al Lab',
+      motif: 'welcome',
+      topMetricLabel: 'Nueva incorporación',
+      topMetricValue: 'InnovaLab',
+      headlineAchievement: 'ENTRÓ AL LAB PARA SUMAR EN INNOVALAB',
+      mainAchievement:
+        'Entró al laboratorio este 2026 para construir nuevos proyectos juntos.',
+      stats: [
+        { label: 'Ingreso', value: '2026' },
+        { label: 'Equipo', value: 'InnovaLab' },
+        { label: 'Energía', value: '100%' },
+      ],
+      accentColor: '#66d8c1',
+    },
+    {
+      id: 'nuek',
+      name: 'Ñuek',
+      role: 'Estudiante Doctoral',
+      photo: assetUrl('team/member-6.jpg'),
+      badge: 'Inicio del Doctorado',
+      motif: 'phd',
+      topMetricLabel: 'Nuevo nivel académico',
+      topMetricValue: 'PhD',
+      headlineAchievement: 'EMPEZÓ EL DOCTORADO EN 2026',
+      mainAchievement:
+        'Empezó su camino doctoral este año.',
+      stats: [
+        { label: 'Grado', value: 'Doctorado' },
+        { label: 'Etapa', value: 'Inicio' },
+        { label: 'Rigor', value: '100%' },
+      ],
+      accentColor: '#c4a7f5',
+    },
+    {
+      id: 'luchito',
+      name: 'Luchito',
+      role: 'Candidato Doctoral',
+      photo: assetUrl('team/member-6.jpg'),
+      badge: 'Candidatura Doctoral',
+      motif: 'phd',
+      topMetricLabel: 'Hito doctoral superado',
+      topMetricValue: 'PhD Cand.',
+      headlineAchievement: 'APROBÓ SU EXAMEN DE CANDIDATURA DOCTORAL',
+      mainAchievement:
+        'Aprobó su examen de candidatura doctoral.',
+      stats: [
+        { label: 'Examen', value: 'Aprobado' },
+        { label: 'Nivel', value: 'Candidato' },
+        { label: 'Grado', value: 'PhD' },
+      ],
+      accentColor: '#c4a7f5',
+    },
+  ] as TeamMember[],
+};

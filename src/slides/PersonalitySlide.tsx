@@ -1,0 +1,174 @@
+import React from 'react';
+import { motion } from 'framer-motion';
+import { AnimatedCounter } from '../components/AnimatedCounter';
+import { WRAPPED_DATA } from '../data/wrappedData';
+
+interface PersonalitySlideProps {
+  isSober?: boolean;
+}
+
+export const PersonalitySlide: React.FC<PersonalitySlideProps> = ({ isSober = false }) => {
+  const { personality, impact } = WRAPPED_DATA;
+
+  const backCard1 = isSober ? '#0d6c5c' : '#624683';
+  const backCard2 = isSober ? '#66d8c1' : '#27ba97';
+  const mainCardBg = isSober ? '#0d6c5c' : 'linear-gradient(155deg, rgba(13, 108, 92, 0.85) 0%, rgba(38, 57, 84, 0.9) 100%)';
+
+  return (
+    <div className="wrapped-split">
+      {/* Left: Stacked Rotated Cards + Spiral Sunburst (Image 2 "The Voyager" style!) */}
+      <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+        <motion.p
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="font-display"
+          style={{
+            fontSize: 'clamp(1.1rem, 2.4vw, 1.55rem)',
+            fontWeight: 800,
+            color: '#f7fffc',
+            marginBottom: 14,
+          }}
+        >
+          El ADN InnovaLab {WRAPPED_DATA.year}
+        </motion.p>
+
+        <div
+          style={{
+            position: 'relative',
+            width: 'clamp(220px, 38vw, 310px)',
+            padding: '10px',
+          }}
+        >
+          {/* Rotated back cards */}
+          <motion.div
+            initial={{ rotate: 0, opacity: 0 }}
+            animate={{ rotate: -6, opacity: 1 }}
+            transition={{ duration: 0.6, delay: 0.1 }}
+            style={{
+              position: 'absolute',
+              inset: 8,
+              borderRadius: 24,
+              background: backCard1,
+            }}
+          />
+          <motion.div
+            initial={{ rotate: 0, opacity: 0 }}
+            animate={{ rotate: 5, opacity: 1 }}
+            transition={{ duration: 0.6, delay: 0.16 }}
+            style={{
+              position: 'absolute',
+              inset: 8,
+              borderRadius: 24,
+              background: backCard2,
+            }}
+          />
+
+          {/* Front card with Spiral Starburst */}
+          <motion.div
+            initial={{ scale: 0.9, opacity: 0 }}
+            animate={{ scale: 1, opacity: 1 }}
+            transition={{ duration: 0.55, delay: 0.22 }}
+            style={{
+              position: 'relative',
+              zIndex: 2,
+              borderRadius: 24,
+              padding: 'clamp(18px, 3vw, 26px) 18px',
+              background: mainCardBg,
+              border: '1.5px solid rgba(255, 255, 255, 0.28)',
+              boxShadow: '0 24px 50px rgba(0,0,0,0.45)',
+              textAlign: 'center',
+            }}
+          >
+            {/* Rotating Spiral Starburst SVG */}
+            <motion.svg
+              viewBox="0 0 180 180"
+              animate={{ rotate: 360 }}
+              transition={{ duration: 28, repeat: Infinity, ease: 'linear' }}
+              style={{ width: 'clamp(105px, 18vw, 138px)', height: 'clamp(105px, 18vw, 138px)', margin: '0 auto 10px' }}
+            >
+              <defs>
+                <linearGradient id="starGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stopColor="#66d8c1" />
+                  <stop offset="100%" stopColor={isSober ? '#063b3b' : '#c4a7f5'} />
+                </linearGradient>
+              </defs>
+              {Array.from({ length: 16 }).map((_, i) => (
+                <polygon
+                  key={i}
+                  points="90,14 103,72 90,90"
+                  fill="url(#starGrad)"
+                  opacity={0.9}
+                  transform={`rotate(${i * 22.5} 90 90)`}
+                />
+              ))}
+              <circle cx="90" cy="90" r="16" fill="#f7fffc" />
+            </motion.svg>
+
+            <h3 className="font-display" style={{ fontSize: 'clamp(1.2rem, 2.4vw, 1.55rem)', fontWeight: 900, color: '#f7fffc' }}>
+              {personality.title}
+            </h3>
+            <p style={{ fontSize: '0.78rem', color: 'rgba(247, 255, 252, 0.84)', marginTop: 6, lineHeight: 1.45 }}>
+              {personality.description}
+            </p>
+
+            <div
+              style={{
+                display: 'inline-block',
+                marginTop: 12,
+                padding: '4px 14px',
+                borderRadius: 999,
+                background: '#66d8c1',
+                color: '#063b3b',
+                fontWeight: 800,
+                fontSize: '0.72rem',
+                letterSpacing: '0.1em',
+              }}
+            >
+              ✦ {personality.code} ✦
+            </div>
+          </motion.div>
+        </div>
+      </div>
+
+      {/* Right: InnovaLab Campus & Formación highlight */}
+      <motion.div
+        initial={{ opacity: 0, x: 18 }}
+        animate={{ opacity: 1, x: 0 }}
+        transition={{ delay: 0.26, duration: 0.55 }}
+      >
+        <p style={{ fontSize: 'clamp(0.9rem, 1.8vw, 1.12rem)', fontWeight: 700, color: '#66d8c1' }}>
+          Y compartimos ese conocimiento en InnovaLab Campus.
+        </p>
+
+        <div
+          className="font-display"
+          style={{
+            fontSize: 'clamp(3.8rem, 10vw, 6.2rem)',
+            fontWeight: 900,
+            lineHeight: 0.9,
+            color: '#f7fffc',
+            marginTop: 10,
+          }}
+        >
+          <AnimatedCounter value={impact.campusGraduates} />
+        </div>
+
+        <h3
+          className="font-display"
+          style={{
+            fontSize: 'clamp(1.35rem, 3vw, 2rem)',
+            fontWeight: 800,
+            color: '#66d8c1',
+            marginTop: 4,
+          }}
+        >
+          investigadores graduados
+        </h3>
+
+        <p style={{ marginTop: 12, fontSize: '0.92rem', color: 'rgba(247,255,252,0.78)', lineHeight: 1.5, maxWidth: 420 }}>
+          {impact.workshops} talleres y sesiones prácticas formando la próxima generación en ciencia de datos e IA en salud.
+        </p>
+      </motion.div>
+    </div>
+  );
+};

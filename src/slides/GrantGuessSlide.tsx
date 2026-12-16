@@ -1,0 +1,171 @@
+import React, { useMemo, useState } from 'react';
+import { motion } from 'framer-motion';
+import { Check } from 'lucide-react';
+import { WRAPPED_DATA } from '../data/wrappedData';
+
+interface GrantGuessSlideProps {
+  grantVotes: Record<string, number>;
+  onVoteGuess: (guess: number) => void;
+  isSober?: boolean;
+}
+
+const GUESS_CHOICES = [2, 4, 6, 9];
+
+export const GrantGuessSlide: React.FC<GrantGuessSlideProps> = ({
+  grantVotes,
+  onVoteGuess,
+  isSober = false,
+}) => {
+  const [myVote, setMyVote] = useState<number | null>(null);
+
+  const totalVotes = useMemo(
+    () => Object.values(grantVotes).reduce((acc, n) => acc + n, 0),
+    [grantVotes]
+  );
+
+  const maxVotes = useMemo(
+    () => Math.max(0, ...Object.values(grantVotes)),
+    [grantVotes]
+  );
+
+  const handleVote = (num: number) => {
+    setMyVote(num);
+    onVoteGuess(num);
+  };
+
+  return (
+    <div
+      style={{
+        width: '100%',
+        height: '100%',
+        display: 'flex',
+        flexDirection: 'column',
+        alignItems: 'center',
+        justifyContent: 'center',
+        textAlign: 'center',
+        gap: 'clamp(16px, 3vh, 28px)',
+      }}
+    >
+      <motion.div
+        initial={{ opacity: 0, y: 14 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.45 }}
+      >
+        <p style={{ fontSize: 'clamp(0.95rem, 2vw, 1.2rem)', fontWeight: 700, color: '#66d8c1', marginBottom: 8 }}>
+          Votación en vivo — ¡Toca tu apuesta!
+        </p>
+        <h2
+          className="font-display"
+          style={{
+            fontSize: 'clamp(1.85rem, 4.8vw, 3.3rem)',
+            fontWeight: 900,
+            lineHeight: 1.04,
+            maxWidth: 680,
+          }}
+        >
+          Postulamos a <span style={{ color: '#66d8c1' }}>{WRAPPED_DATA.grants.applied} grants</span>.
+          <br />
+          ¿Cuántos crees que ganamos?
+        </h2>
+      </motion.div>
+
+      <div
+        data-interactive="true"
+        onClick={(e) => e.stopPropagation()}
+        style={{
+          display: 'grid',
+          gridTemplateColumns: 'repeat(4, minmax(70px, 134px))',
+          gap: 'clamp(10px, 2vw, 18px)',
+          width: '100%',
+          maxWidth: 600,
+          justifyContent: 'center',
+        }}
+      >
+        {GUESS_CHOICES.map((num, idx) => {
+          const count = grantVotes[String(num)] ?? 0;
+          const pct = totalVotes > 0 ? Math.round((count / totalVotes) * 100) : 0;
+          const isLeading = totalVotes > 0 && count === maxVotes;
+          const isMyChoice = myVote === num;
+
+          return (
+            <motion.button
+              key={num}
+              type="button"
+              initial={{ opacity: 0, scale: 0.8 }}
+              animate={{ opacity: 1, scale: 1 }}
+              transition={{ delay: 0.14 + idx * 0.06, type: 'spring', stiffness: 180 }}
+              whileHover={{ scale: 1.05 }}
+              whileTap={{ scale: 0.94 }}
+              onClick={() => handleVote(num)}
+              style={{
+                cursor: 'pointer',
+                position: 'relative',
+                padding: 'clamp(14px, 2.4vh, 22px) 10px',
+                borderRadius: 20,
+                background: isLeading
+                  ? '#66d8c1'
+                  : isSober
+                  ? '#0d6c5c'
+                  : 'rgba(255, 255, 255, 0.1)',
+                border: isMyChoice
+                  ? '3px solid #f7fffc'
+                  : isLeading
+                  ? '2px solid rgba(247, 255, 252, 0.65)'
+                  : '1.5px solid rgba(255, 255, 255, 0.24)',
+                boxShadow: isMyChoice ? '0 0 0 4px rgba(102, 216, 193, 0.4)' : 'none',
+                color: isLeading ? '#063b3b' : '#f7fffc',
+                display: 'flex',
+                flexDirection: 'column',
+                alignItems: 'center',
+                gap: 4,
+                transition: 'all 0.2s ease',
+              }}
+            >
+              {isMyChoice && (
+                <motion.span
+                  initial={{ scale: 0.6, opacity: 0 }}
+                  animate={{ scale: 1, opacity: 1 }}
+                  style={{
+                    position: 'absolute',
+                    top: -10,
+                    padding: '2px 8px',
+                    borderRadius: 999,
+                    background: '#f7fffc',
+                    color: '#063b3b',
+                    fontSize: '0.62rem',
+                    fontWeight: 900,
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: 3,
+                    boxShadow: '0 4px 12px rgba(0,0,0,0.35)',
+                  }}
+                >
+                  <Check size={10} strokeWidth={3} />
+                  Tu voto
+                </motion.span>
+              )}
+
+              <span
+                className="font-display"
+                style={{ fontSize: 'clamp(1.55rem, 3.6vw, 2.3rem)', fontWeight: 900, lineHeight: 1 }}
+              >
+                {num}
+              </span>
+              <span style={{ fontSize: '0.72rem', fontWeight: 800, opacity: 0.88 }}>
+                {pct}% ({count})
+              </span>
+            </motion.button>
+          );
+        })}
+      </div>
+
+      <p style={{ fontSize: '0.9rem', color: myVote !== null ? '#66d8c1' : 'rgba(247,255,252,0.78)', fontWeight: 700 }}>
+        {myVote !== null
+          ? `✓ Votaste por ${myVote} grants · ${totalVotes} ${totalVotes === 1 ? 'voto en sala' : 'votos en sala'}`
+          : totalVotes > 0
+          ? `${totalVotes} ${totalVotes === 1 ? 'voto en sala' : 'votos en sala'} · Toca un número para votar`
+          : 'Toca un número para enviar tu voto'}
+      </p>
+    </div>
+  );
+};

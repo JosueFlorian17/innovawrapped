@@ -1,0 +1,305 @@
+import React, { useEffect, useMemo, useState } from 'react';
+import { motion } from 'framer-motion';
+import { CheckCircle2, RotateCcw, Sparkles } from 'lucide-react';
+
+interface ToolsVoteSlideProps {
+  votes: Record<string, number>;
+  firstVoteAt: number | null;
+  revealed: boolean;
+  isMaster: boolean;
+  onVote: (optionId: string) => void;
+  onReveal: () => void;
+  onReset: () => void;
+  isSober?: boolean;
+}
+
+interface LangOption {
+  id: string;
+  label: string;
+  realPct: number;
+  realDetail: string;
+  isWinner?: boolean;
+}
+
+const OPTIONS: LangOption[] = [
+  { id: 'python', label: 'Python', realPct: 52, realDetail: 'IA, modelos predictivos y APIs', isWinner: true },
+  { id: 'r', label: 'R Spatial', realPct: 26, realDetail: 'Geoestadística y mapas amazónicos' },
+  { id: 'sql', label: 'SQL / PostGIS', realPct: 14, realDetail: 'Bases espaciales y vigilancia' },
+  { id: 'cafe', label: 'Catedrales 🍸', realPct: 8, realDetail: 'Brindis oficiales del equipo' },
+];
+
+export const ToolsVoteSlide: React.FC<ToolsVoteSlideProps> = ({
+  votes,
+  firstVoteAt,
+  revealed,
+  isMaster,
+  onVote,
+  onReveal,
+  onReset,
+  isSober = false,
+}) => {
+  const [now, setNow] = useState(() => Date.now());
+
+  const totalVotes = useMemo(
+    () => Object.values(votes).reduce((acc, n) => acc + n, 0),
+    [votes]
+  );
+
+  useEffect(() => {
+    if (firstVoteAt === null || revealed) return;
+    setNow(Date.now());
+    const id = window.setInterval(() => {
+      setNow(Date.now());
+    }, 250);
+    return () => window.clearInterval(id);
+  }, [firstVoteAt, revealed]);
+
+  const revealSecondsLeft =
+    firstVoteAt === null
+      ? null
+      : Math.max(0, Math.ceil((firstVoteAt + 5000 - now) / 1000));
+
+  const canReveal = totalVotes > 0 && revealSecondsLeft === 0;
+
+  return (
+    <div
+      style={{
+        width: '100%',
+        display: 'flex',
+        flexDirection: 'column',
+        gap: 'clamp(14px, 2.6vh, 24px)',
+      }}
+    >
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', flexWrap: 'wrap', gap: 10 }}>
+        <div>
+          <p style={{ fontSize: 'clamp(0.88rem, 1.8vw, 1.1rem)', fontWeight: 700, color: '#66d8c1', marginBottom: 4 }}>
+            {revealed ? 'Votación del público vs. realidad' : 'Votación en vivo — ¡Toca para votar!'}
+          </p>
+          <h2 className="font-display" style={{ fontSize: 'clamp(1.65rem, 4.2vw, 2.85rem)', fontWeight: 900, lineHeight: 1.04 }}>
+            ¿Cuál fue el <span style={{ color: '#66d8c1' }}>idioma más hablado</span> en 2026?
+          </h2>
+        </div>
+
+        <div style={{ fontSize: '0.82rem', fontWeight: 700, color: 'rgba(247,255,252,0.75)' }}>
+          {totalVotes} {totalVotes === 1 ? 'voto' : 'votos'} en sala
+        </div>
+      </div>
+
+      {/* Interactive Voting / Comparison List */}
+      <div
+        data-interactive="true"
+        onClick={(e) => e.stopPropagation()}
+        style={{ display: 'flex', flexDirection: 'column', gap: 'clamp(10px, 1.8vh, 15px)' }}
+      >
+        {OPTIONS.map((opt) => {
+          const count = votes[opt.id] ?? 0;
+          const votePct = totalVotes > 0 ? Math.round((count / totalVotes) * 100) : 0;
+          const isRealWinner = revealed && opt.isWinner;
+
+          return (
+            <motion.button
+              key={opt.id}
+              type="button"
+              whileHover={!revealed ? { scale: 1.01 } : undefined}
+              whileTap={!revealed ? { scale: 0.985 } : undefined}
+              onClick={(e) => {
+                e.stopPropagation();
+                if (!revealed) onVote(opt.id);
+              }}
+              style={{
+                cursor: revealed ? 'default' : 'pointer',
+                position: 'relative',
+                textAlign: 'left',
+                width: '100%',
+                borderRadius: 18,
+                padding: 'clamp(10px, 1.6vh, 14px) clamp(14px, 2vw, 18px)',
+                background: isSober
+                  ? isRealWinner
+                    ? '#0d6c5c'
+                    : 'rgba(13, 108, 92, 0.45)'
+                  : isRealWinner
+                  ? 'rgba(102, 216, 193, 0.16)'
+                  : 'rgba(255, 255, 255, 0.08)',
+                border: isRealWinner
+                  ? '2.5px solid #66d8c1'
+                  : '1px solid rgba(255, 255, 255, 0.2)',
+                boxShadow: isRealWinner ? '0 0 0 4px rgba(102, 216, 193, 0.22)' : 'none',
+                color: '#f7fffc',
+                transition: 'border-color 0.3s ease, box-shadow 0.3s ease',
+              }}
+            >
+              {isRealWinner && (
+                <motion.div
+                  initial={{ scale: 0.94, opacity: 0 }}
+                  animate={{ scale: [1, 1.02, 1], opacity: 1 }}
+                  transition={{ duration: 1.6, repeat: Infinity, ease: 'easeInOut' }}
+                  style={{
+                    position: 'absolute',
+                    inset: -5,
+                    borderRadius: 22,
+                    border: '2px dashed #66d8c1',
+                    pointerEvents: 'none',
+                  }}
+                />
+              )}
+
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10 }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                  <span className="font-display" style={{ fontSize: 'clamp(1rem, 2.2vw, 1.3rem)', fontWeight: 800 }}>
+                    {opt.label}
+                  </span>
+                  {isRealWinner && (
+                    <span
+                      style={{
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        gap: 4,
+                        padding: '3px 10px',
+                        borderRadius: 999,
+                        background: '#66d8c1',
+                        color: '#063b3b',
+                        fontSize: '0.72rem',
+                        fontWeight: 800,
+                      }}
+                    >
+                      <CheckCircle2 size={13} />
+                      Ganador real
+                    </span>
+                  )}
+                </div>
+
+                <div style={{ display: 'flex', alignItems: 'baseline', gap: 12, fontSize: '0.84rem', fontWeight: 700 }}>
+                  <span style={{ color: 'rgba(247,255,252,0.75)' }}>
+                    Votos: <strong style={{ color: '#f7fffc' }}>{votePct}%</strong> ({count})
+                  </span>
+                  {revealed && (
+                    <motion.span
+                      initial={{ opacity: 0, x: 8 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      style={{ color: '#66d8c1', fontWeight: 900, fontSize: '0.95rem' }}
+                    >
+                      Real: {opt.realPct}%
+                    </motion.span>
+                  )}
+                </div>
+              </div>
+
+              <div style={{ marginTop: 8, display: 'flex', flexDirection: 'column', gap: 5 }}>
+                <div style={{ height: 8, borderRadius: 999, background: 'rgba(255,255,255,0.12)', overflow: 'hidden' }}>
+                  <motion.div
+                    animate={{ width: `${votePct}%` }}
+                    transition={{ duration: 0.4, ease: 'easeOut' }}
+                    style={{
+                      height: '100%',
+                      borderRadius: 999,
+                      background: 'rgba(247, 255, 252, 0.72)',
+                    }}
+                  />
+                </div>
+
+                {revealed && (
+                  <div style={{ height: 9, borderRadius: 999, background: 'rgba(255,255,255,0.12)', overflow: 'hidden' }}>
+                    <motion.div
+                      initial={{ width: 0 }}
+                      animate={{ width: `${opt.realPct}%` }}
+                      transition={{ duration: 0.85, ease: [0.16, 1, 0.3, 1] }}
+                      style={{
+                        height: '100%',
+                        borderRadius: 999,
+                        background: isRealWinner
+                          ? '#66d8c1'
+                          : isSober
+                          ? 'rgba(102, 216, 193, 0.55)'
+                          : 'linear-gradient(90deg, #624683, #c4a7f5)',
+                      }}
+                    />
+                  </div>
+                )}
+              </div>
+
+              {revealed && (
+                <div style={{ fontSize: '0.73rem', color: 'rgba(247,255,252,0.72)', marginTop: 5 }}>
+                  {opt.realDetail}
+                </div>
+              )}
+            </motion.button>
+          );
+        })}
+      </div>
+
+      {/* Master Reveal Controls */}
+      <div
+        data-interactive="true"
+        onClick={(e) => e.stopPropagation()}
+        style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}
+      >
+        {isMaster ? (
+          !revealed ? (
+            <button
+              type="button"
+              disabled={!canReveal}
+              onClick={(e) => {
+                e.stopPropagation();
+                if (canReveal) onReveal();
+              }}
+              style={{
+                cursor: canReveal ? 'pointer' : 'not-allowed',
+                padding: '11px 22px',
+                borderRadius: 999,
+                border: 'none',
+                background: canReveal ? '#66d8c1' : 'rgba(255,255,255,0.16)',
+                color: canReveal ? '#063b3b' : 'rgba(247,255,252,0.65)',
+                fontWeight: 800,
+                fontSize: '0.88rem',
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: 8,
+                transition: 'all 0.25s ease',
+              }}
+            >
+              <Sparkles size={16} />
+              {totalVotes === 0
+                ? 'Vota para desbloquear'
+                : revealSecondsLeft !== null && revealSecondsLeft > 0
+                ? `Espera ${revealSecondsLeft}s para revelar...`
+                : 'Revelar resultado real'}
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                onReset();
+              }}
+              className="liquid-pill"
+              style={{
+                cursor: 'pointer',
+                padding: '10px 18px',
+                borderRadius: 999,
+                color: '#f7fffc',
+                fontWeight: 700,
+                fontSize: '0.84rem',
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: 7,
+              }}
+            >
+              <RotateCcw size={15} />
+              Volver a votar
+            </button>
+          )
+        ) : (
+          <span style={{ fontSize: '0.82rem', color: '#66d8c1', fontWeight: 700 }}>
+            {revealed
+              ? 'Resultado revelado por el presentador'
+              : totalVotes === 0
+              ? 'Toca una opción para enviar tu voto'
+              : revealSecondsLeft !== null && revealSecondsLeft > 0
+              ? `Votación abierta (${revealSecondsLeft}s)...`
+              : 'Esperando al presentador para revelar...'}
+          </span>
+        )}
+      </div>
+    </div>
+  );
+};

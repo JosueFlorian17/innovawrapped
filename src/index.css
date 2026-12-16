@@ -1,0 +1,155 @@
+:root {
+  --innova-deep: #063b3b;
+  --innova-mid: #0d6c5c;
+  --innova-accent: #66d8c1;
+  --innova-violet: #624683;
+  --innova-lavender: #c4a7f5;
+  --innova-white: #f7fffc;
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html,
+body,
+#root {
+  width: 100%;
+  height: 100%;
+  height: 100dvh;
+  overflow: hidden;
+  background-color: #063b3b;
+  color: var(--innova-white);
+  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  user-select: none;
+}
+
+.font-display {
+  font-family: 'Outfit', 'Plus Jakarta Sans', sans-serif;
+  letter-spacing: -0.03em;
+}
+
+.font-mono-tech {
+  font-family: 'JetBrains Mono', monospace;
+}
+
+/* Fullscreen responsive stage */
+.wrapped-stage {
+  position: relative;
+  width: 100%;
+  height: 100dvh;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+/* Palette 1: Glass (Gradients + Liquid Glassmorphism) */
+.theme-glass .liquid-surface {
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.14) 0%,
+    rgba(255, 255, 255, 0.05) 55%,
+    rgba(102, 216, 193, 0.09) 100%
+  );
+  backdrop-filter: blur(24px) saturate(180%);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  box-shadow:
+    0 20px 50px rgba(3, 18, 16, 0.38),
+    inset 0 1px 1px rgba(255, 255, 255, 0.42);
+}
+
+.theme-glass .liquid-pill {
+  background: rgba(255, 255, 255, 0.12);
+  backdrop-filter: blur(18px) saturate(170%);
+  -webkit-backdrop-filter: blur(18px) saturate(170%);
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.35);
+}
+
+/* Palette 2: Sober InnovaLab (#063b3b, #0d6c5c, #66d8c1) */
+.theme-sober .liquid-surface {
+  background: #0d6c5c;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  border: 1.5px solid rgba(102, 216, 193, 0.42);
+  box-shadow: 0 16px 36px rgba(3, 25, 25, 0.42);
+}
+
+.theme-sober .liquid-pill {
+  background: #0d6c5c;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  border: 1px solid rgba(102, 216, 193, 0.45);
+  box-shadow: none;
+}
+
+/* Responsive slide content layout */
+.slide-container {
+  width: 100%;
+  max-width: 1120px;
+  height: 100%;
+  margin: 0 auto;
+  padding: clamp(66px, 10vh, 84px) clamp(20px, 5vw, 56px) clamp(32px, 5vh, 46px);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  position: relative;
+  z-index: 20;
+  pointer-events: none;
+}
+
+.slide-container button,
+.slide-container a,
+.slide-container [data-interactive="true"] {
+  pointer-events: auto;
+}
+
+.wrapped-split {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: clamp(18px, 3vh, 32px);
+  align-items: center;
+  width: 100%;
+  max-height: 100%;
+}
+
+@media (min-width: 860px) and (min-aspect-ratio: 11/10) {
+  .wrapped-split {
+    grid-template-columns: 1fr 1fr;
+    gap: clamp(28px, 4vw, 60px);
+  }
+}
+
+@keyframes liquidBreathe {
+  0%, 100% {
+    transform: scale(1) rotate(0deg);
+    border-radius: 44% 56% 58% 42% / 48% 40% 60% 52%;
+  }
+  50% {
+    transform: scale(1.07) rotate(16deg);
+    border-radius: 56% 44% 42% 58% / 40% 58% 42% 60%;
+  }
+}
+
+.liquid-breathe {
+  animation: liquidBreathe 8s ease-in-out infinite;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
