@@ -5,6 +5,7 @@ import {
   ChevronRight,
   Maximize2,
   Minimize2,
+  PartyPopper,
   Volume2,
   VolumeX,
 } from 'lucide-react';
@@ -26,6 +27,7 @@ import { GrantGuessSlide } from './slides/GrantGuessSlide';
 import { CoresSlide } from './slides/CoresSlide';
 import { PersonalitySlide } from './slides/PersonalitySlide';
 import { FunSlide } from './slides/FunSlide';
+import { PaintballHonorSlide } from './slides/PaintballHonorSlide';
 import { AmishSlide } from './slides/AmishSlide';
 import { AbroadSlide } from './slides/AbroadSlide';
 import { ToolsVoteSlide } from './slides/ToolsVoteSlide';
@@ -35,6 +37,17 @@ import { SummarySlide } from './slides/SummarySlide';
 import { innovaAudio } from './utils/sound';
 
 type AppPhase = 'waiting' | 'countdown' | 'playing';
+
+interface BurstPiece {
+  id: number;
+  startX: number;
+  targetX: number;
+  targetY: number;
+  rot: number;
+  size: number;
+  isRound: boolean;
+  color: string;
+}
 
 interface StorySlideDef {
   id: string;
@@ -73,6 +86,7 @@ export function App() {
       { id: 'team-overview', variant: 'team' },
       ...memberSlides,
       { id: 'fun-superlatives', variant: 'personality' },
+      { id: 'paintball-honor', variant: 'team' },
       { id: 'teaser-finale', variant: 'teaser' },
       { id: 'summary', variant: 'summary' },
     ];
@@ -106,6 +120,7 @@ export function App() {
   const [toolsFirstVoteAt, setToolsFirstVoteAt] = useState<number | null>(null);
   const [toolsRevealed, setToolsRevealed] = useState(false);
   const [celebrations, setCelebrations] = useState(0);
+  const [bursts, setBursts] = useState<BurstPiece[]>([]);
 
   const keyBufferRef = useRef('');
   const toastTimerRef = useRef<number | null>(null);
@@ -268,6 +283,35 @@ export function App() {
     }
   };
 
+  const triggerCelebrate = useCallback(() => {
+    setCelebrations((c) => c + 1);
+    const paletteColors = isSober
+      ? ['#66d8c1', '#0d6c5c', '#f7fffc']
+      : ['#66d8c1', '#27ba97', '#c4a7f5', '#f7fffc'];
+    const vw = typeof window !== 'undefined' ? window.innerWidth : 1200;
+    const vh = typeof window !== 'undefined' ? window.innerHeight : 800;
+    const base = Date.now() + Math.floor(Math.random() * 10000);
+    const newPieces: BurstPiece[] = Array.from({ length: 65 }, (_, i) => {
+      const origin = i % 3 === 0 ? -vw * 0.35 : i % 3 === 1 ? 0 : vw * 0.35;
+      return {
+        id: base + i,
+        startX: origin,
+        targetX: (Math.random() - 0.5) * vw * 1.2,
+        targetY: -(vh * (0.35 + Math.random() * 0.72)),
+        rot: (Math.random() - 0.5) * 720,
+        size: 9 + Math.random() * 10,
+        isRound: i % 4 === 0,
+        color: paletteColors[i % paletteColors.length],
+      };
+    });
+
+    setBursts((prev) => [...prev.slice(-260), ...newPieces]);
+    window.setTimeout(() => {
+      const ids = new Set(newPieces.map((p) => p.id));
+      setBursts((prev) => prev.filter((p) => !ids.has(p.id)));
+    }, 2500);
+  }, [isSober]);
+
   const handleRestart = () => {
     setGrantVotes({ '15': 0, '25': 0, '40': 0, '55': 0 });
     setToolsVotes({ python: 0, r: 0, sql: 0, cafe: 0 });
@@ -385,6 +429,8 @@ export function App() {
         );
       case 'fun-superlatives':
         return <FunSlide variant="superlatives" isSober={isSober} />;
+      case 'paintball-honor':
+        return <PaintballHonorSlide />;
       case 'teaser-finale':
         return (
           <TeaserSlide
@@ -399,8 +445,6 @@ export function App() {
         return (
           <SummarySlide
             isSober={isSober}
-            celebrations={celebrations}
-            onCelebrate={() => setCelebrations((c) => c + 1)}
             onRestart={handleRestart}
             onJumpToMember={(mIdx) => goToSlide(firstMemberSlideIdx + mIdx)}
           />
@@ -622,7 +666,38 @@ export function App() {
             </AnimatePresence>
           </main>
 
-          {/* Navigation Arrow Controls */}
+          {/* Global Full-screen Confetti Burst Layer */}
+          <div
+            style={{
+              position: 'fixed',
+              inset: 0,
+              pointerEvents: 'none',
+              zIndex: 55,
+              display: 'flex',
+              alignItems: 'flex-end',
+              justifyContent: 'center',
+              overflow: 'hidden',
+            }}
+          >
+            {bursts.map((p) => (
+              <motion.div
+                key={p.id}
+                initial={{ x: p.startX, y: 20, scale: 1.1, opacity: 1, rotate: 0 }}
+                animate={{ x: p.targetX, y: p.targetY, scale: 0.85, opacity: 0, rotate: p.rot }}
+                transition={{ duration: 2.3, ease: [0.16, 1, 0.3, 1] }}
+                style={{
+                  position: 'absolute',
+                  bottom: '2%',
+                  width: p.size,
+                  height: p.isRound ? p.size : p.size * 0.65,
+                  borderRadius: p.isRound ? '50%' : 3,
+                  background: p.color,
+                }}
+              />
+            ))}
+          </div>
+
+          {/* Navigation Arrow Controls + Global Celebrate Button */}
           <div
             style={{
               position: 'fixed',
@@ -657,6 +732,31 @@ export function App() {
             >
               <ChevronLeft size={18} />
             </button>
+
+            <motion.button
+              type="button"
+              whileHover={{ scale: 1.05 }}
+              whileTap={{ scale: 0.94 }}
+              onClick={triggerCelebrate}
+              style={{
+                cursor: 'pointer',
+                pointerEvents: 'auto',
+                padding: '8px 16px',
+                borderRadius: 999,
+                border: '1px solid rgba(255,255,255,0.28)',
+                background: isSober ? '#0d6c5c' : 'rgba(102, 216, 193, 0.22)',
+                backdropFilter: isSober ? 'none' : 'blur(14px)',
+                color: '#f7fffc',
+                fontWeight: 800,
+                fontSize: '0.8rem',
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: 7,
+              }}
+            >
+              <PartyPopper size={15} color="#66d8c1" />
+              <span>¡Celebrar!{celebrations > 0 ? ` (${celebrations})` : ''}</span>
+            </motion.button>
 
             <button
               onClick={handleNext}

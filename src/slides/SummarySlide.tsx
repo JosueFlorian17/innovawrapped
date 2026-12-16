@@ -1,6 +1,6 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useState } from 'react';
 import { motion } from 'framer-motion';
-import { Download, PartyPopper, RotateCcw } from 'lucide-react';
+import { Download, RotateCcw } from 'lucide-react';
 import { InnovaLogo } from '../components/InnovaLogo';
 import { WRAPPED_DATA } from '../data/wrappedData';
 import { assetUrl } from '../utils/asset';
@@ -8,23 +8,10 @@ import { assetUrl } from '../utils/asset';
 interface SummarySlideProps {
   onRestart: () => void;
   onJumpToMember: (idx: number) => void;
-  celebrations: number;
-  onCelebrate: () => void;
   isSober?: boolean;
 }
 
 type CardPattern = 'checker' | 'stripes' | 'spiral' | 'dots';
-
-interface BurstPiece {
-  id: number;
-  startX: number;
-  targetX: number;
-  targetY: number;
-  rot: number;
-  size: number;
-  isRound: boolean;
-  color: string;
-}
 
 const PATTERN_OPTIONS: { id: CardPattern; label: string; accent: string }[] = [
   { id: 'checker', label: 'Ajedrez', accent: '#66d8c1' },
@@ -36,64 +23,14 @@ const PATTERN_OPTIONS: { id: CardPattern; label: string; accent: string }[] = [
 export const SummarySlide: React.FC<SummarySlideProps> = ({
   onRestart,
   onJumpToMember,
-  celebrations,
-  onCelebrate,
   isSober = false,
 }) => {
-  const [bursts, setBursts] = useState<BurstPiece[]>([]);
   const [pattern, setPattern] = useState<CardPattern>('checker');
   const [downloading, setDownloading] = useState(false);
-  const prevCelebrationsRef = useRef(celebrations);
 
   const activeAccent = isSober
     ? '#66d8c1'
     : PATTERN_OPTIONS.find((p) => p.id === pattern)?.accent ?? '#66d8c1';
-
-  // Stack confetti whenever ANY user in the room triggers a celebration!
-  useEffect(() => {
-    if (celebrations <= prevCelebrationsRef.current) {
-      prevCelebrationsRef.current = celebrations;
-      return;
-    }
-    const delta = Math.min(5, celebrations - prevCelebrationsRef.current);
-    prevCelebrationsRef.current = celebrations;
-
-    const palette = isSober
-      ? ['#66d8c1', '#0d6c5c', '#f7fffc']
-      : ['#66d8c1', '#27ba97', '#c4a7f5', '#f7fffc'];
-    const vw = typeof window !== 'undefined' ? window.innerWidth : 1200;
-    const vh = typeof window !== 'undefined' ? window.innerHeight : 800;
-    const base = Date.now() + Math.floor(Math.random() * 10000);
-    const count = delta * 65;
-
-    const newPieces: BurstPiece[] = Array.from({ length: count }, (_, i) => {
-      const origin = i % 3 === 0 ? -vw * 0.35 : i % 3 === 1 ? 0 : vw * 0.35;
-      return {
-        id: base + i,
-        startX: origin,
-        targetX: (Math.random() - 0.5) * vw * 1.2,
-        targetY: -(vh * (0.35 + Math.random() * 0.72)),
-        rot: (Math.random() - 0.5) * 720,
-        size: 9 + Math.random() * 10,
-        isRound: i % 4 === 0,
-        color: palette[i % palette.length],
-      };
-    });
-
-    setBursts((prev) => [...prev.slice(-260), ...newPieces]);
-
-    const cleanupId = window.setTimeout(() => {
-      const ids = new Set(newPieces.map((p) => p.id));
-      setBursts((prev) => prev.filter((p) => !ids.has(p.id)));
-    }, 2600);
-
-    return () => window.clearTimeout(cleanupId);
-  }, [celebrations, isSober]);
-
-  const handleCelebrate = (e: React.MouseEvent) => {
-    e.stopPropagation();
-    onCelebrate();
-  };
 
   const handleDownloadCard = async (e: React.MouseEvent) => {
     e.stopPropagation();
@@ -277,36 +214,6 @@ export const SummarySlide: React.FC<SummarySlideProps> = ({
       data-interactive="true"
       style={{ position: 'relative', maxHeight: '100%', overflowY: 'auto', paddingBlock: 4 }}
     >
-      {/* Full-screen Confetti burst layer */}
-      <div
-        style={{
-          position: 'fixed',
-          inset: 0,
-          pointerEvents: 'none',
-          zIndex: 50,
-          display: 'flex',
-          alignItems: 'flex-end',
-          justifyContent: 'center',
-          overflow: 'hidden',
-        }}
-      >
-        {bursts.map((p) => (
-          <motion.div
-            key={p.id}
-            initial={{ x: p.startX, y: 20, scale: 1.1, opacity: 1, rotate: 0 }}
-            animate={{ x: p.targetX, y: p.targetY, scale: 0.85, opacity: 0, rotate: p.rot }}
-            transition={{ duration: 2.3, ease: [0.16, 1, 0.3, 1] }}
-            style={{
-              position: 'absolute',
-              bottom: '2%',
-              width: p.size,
-              height: p.isRound ? p.size : p.size * 0.65,
-              borderRadius: p.isRound ? '50%' : 3,
-              background: p.color,
-            }}
-          />
-        ))}
-      </div>
 
       {/* Left: Spotify Wrapped 2025 Style Collectible Recap Poster */}
       <motion.div
@@ -582,36 +489,16 @@ export const SummarySlide: React.FC<SummarySlideProps> = ({
 
         <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', marginTop: 4 }}>
           <button
-            onClick={handleCelebrate}
+            onClick={handleDownloadCard}
+            disabled={downloading}
             style={{
               cursor: 'pointer',
-              padding: '12px 20px',
+              padding: '12px 22px',
               borderRadius: 999,
               border: 'none',
               background: '#66d8c1',
               color: '#063b3b',
               fontWeight: 800,
-              fontSize: '0.88rem',
-              display: 'inline-flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              gap: 8,
-            }}
-          >
-            <PartyPopper size={16} />
-            ¡Celebrar!{celebrations > 0 ? ` (${celebrations})` : ''}
-          </button>
-
-          <button
-            onClick={handleDownloadCard}
-            disabled={downloading}
-            className="liquid-pill"
-            style={{
-              cursor: 'pointer',
-              padding: '12px 20px',
-              borderRadius: 999,
-              color: '#f7fffc',
-              fontWeight: 700,
               fontSize: '0.88rem',
               display: 'inline-flex',
               alignItems: 'center',

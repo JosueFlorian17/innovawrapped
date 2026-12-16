@@ -124,7 +124,7 @@ export const PersonalitySlide: React.FC<PersonalitySlideProps> = ({ isSober = fa
                 letterSpacing: '0.1em',
               }}
             >
-              ✦ {personality.code} ✦
+              {personality.code}
             </div>
           </motion.div>
         </div>

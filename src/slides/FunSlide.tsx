@@ -306,7 +306,7 @@ export const FunSlide: React.FC<FunSlideProps> = ({ variant, isSober = false }) 
     { member: WRAPPED_DATA.team[2], title: 'Recién Casada & 1er Paper' },
     { member: WRAPPED_DATA.team[3], title: 'Doble Tesis en 1 Año' },
     { member: WRAPPED_DATA.team[5], title: 'Paquete land4health + HydroBASINS' },
-    { member: WRAPPED_DATA.team[6], title: 'Primer Puesto CC.SS. ♥' },
+    { member: WRAPPED_DATA.team[6], title: 'Primer Puesto CC.SS.' },
     { member: WRAPPED_DATA.team[17], title: 'Candidatura Doctoral Aprobada' },
   ];
 

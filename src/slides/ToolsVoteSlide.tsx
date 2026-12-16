@@ -25,7 +25,7 @@ const OPTIONS: LangOption[] = [
   { id: 'python', label: 'Python', realPct: 52, realDetail: 'IA, modelos predictivos y APIs', isWinner: true },
   { id: 'r', label: 'R Spatial', realPct: 26, realDetail: 'Geoestadística y mapas amazónicos' },
   { id: 'sql', label: 'SQL / PostGIS', realPct: 14, realDetail: 'Bases espaciales y vigilancia' },
-  { id: 'cafe', label: 'Catedrales 🍸', realPct: 8, realDetail: 'Brindis oficiales del equipo' },
+  { id: 'cafe', label: 'Catedrales', realPct: 8, realDetail: 'Brindis oficiales del equipo' },
 ];
 
 export const ToolsVoteSlide: React.FC<ToolsVoteSlideProps> = ({
