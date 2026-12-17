@@ -7,7 +7,7 @@ class InnovaAudio {
   private ensureAudio(): HTMLAudioElement | null {
     if (typeof window === 'undefined') return null;
     if (!this.bgAudio) {
-      const audio = new Audio(assetUrl('audio/bg-music.mp3'));
+      const audio = new Audio(assetUrl('audio/la-culebritica.mp3'));
       audio.loop = true;
       audio.preload = 'auto';
       audio.volume = 0.6;
