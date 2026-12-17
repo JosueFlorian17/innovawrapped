@@ -22,7 +22,7 @@ interface LangOption {
 }
 
 const OPTIONS: LangOption[] = [
-  { id: 'r', label: 'R / R Spatial', realPct: 54, realDetail: 'Geoestadística, land4health y análisis espacial', isWinner: true },
+  { id: 'r', label: 'R', realPct: 54, realDetail: 'Geoestadística, land4health y análisis espacial', isWinner: true },
   { id: 'python', label: 'Python', realPct: 24, realDetail: 'IA, modelos predictivos y automatización' },
   { id: 'sql', label: 'SQL / PostGIS', realPct: 14, realDetail: 'Bases espaciales y vigilancia' },
   { id: 'cafe', label: 'Catedrales', realPct: 8, realDetail: 'Brindis oficiales del equipo' },
