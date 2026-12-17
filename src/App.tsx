@@ -194,6 +194,21 @@ export function App() {
 
   const [soundEnabled, setSoundEnabled] = useState(true);
   const [isFullscreen, setIsFullscreen] = useState(false);
+  const [needsFullscreenTap, setNeedsFullscreenTap] = useState(false);
+  const userExitedFullscreenRef = useRef(false);
+  const prevPhaseRef = useRef<AppPhase>('waiting');
+
+  const supportsFullscreen = useMemo(() => {
+    if (typeof document === 'undefined') return false;
+    const rootEl = document.documentElement as HTMLElement & {
+      webkitRequestFullscreen?: () => Promise<void>;
+    };
+    const doc = document as Document & { webkitFullscreenEnabled?: boolean };
+    return Boolean(
+      (doc.fullscreenEnabled || doc.webkitFullscreenEnabled) &&
+        (rootEl.requestFullscreen || rootEl.webkitRequestFullscreen)
+    );
+  }, []);
 
   const [claimModalOpen, setClaimModalOpen] = useState(false);
   const [claimPassword, setClaimPassword] = useState('');
@@ -973,7 +988,11 @@ export function App() {
   useEffect(() => {
     const syncFullscreen = () => {
       const doc = document as Document & { webkitFullscreenElement?: Element | null };
-      setIsFullscreen(Boolean(doc.fullscreenElement || doc.webkitFullscreenElement));
+      const active = Boolean(doc.fullscreenElement || doc.webkitFullscreenElement);
+      setIsFullscreen(active);
+      if (active) {
+        setNeedsFullscreenTap(false);
+      }
     };
     document.addEventListener('fullscreenchange', syncFullscreen);
     document.addEventListener('webkitfullscreenchange', syncFullscreen);
@@ -983,30 +1002,106 @@ export function App() {
     };
   }, []);
 
+  const enterFullscreen = useCallback(async (): Promise<boolean> => {
+    const doc = document as Document & { webkitFullscreenElement?: Element | null };
+    if (doc.fullscreenElement || doc.webkitFullscreenElement) {
+      setNeedsFullscreenTap(false);
+      return true;
+    }
+    const rootEl = document.documentElement as HTMLElement & {
+      webkitRequestFullscreen?: () => Promise<void>;
+    };
+    try {
+      if (rootEl.requestFullscreen) {
+        await rootEl.requestFullscreen({ navigationUI: 'hide' } as FullscreenOptions);
+        setNeedsFullscreenTap(false);
+        return true;
+      }
+      if (rootEl.webkitRequestFullscreen) {
+        await rootEl.webkitRequestFullscreen();
+        setNeedsFullscreenTap(false);
+        return true;
+      }
+    } catch {
+      // Browser requires a direct user gesture for fullscreen
+    }
+    return false;
+  }, []);
+
   const toggleFullscreen = async () => {
     const doc = document as Document & {
       webkitExitFullscreen?: () => Promise<void>;
       webkitFullscreenElement?: Element | null;
     };
-    const rootEl = document.documentElement as HTMLElement & {
-      webkitRequestFullscreen?: () => Promise<void>;
-    };
 
     try {
       if (doc.fullscreenElement || doc.webkitFullscreenElement) {
+        userExitedFullscreenRef.current = true;
+        setNeedsFullscreenTap(false);
         if (doc.exitFullscreen) await doc.exitFullscreen();
         else if (doc.webkitExitFullscreen) await doc.webkitExitFullscreen();
       } else {
-        if (rootEl.requestFullscreen) {
-          await rootEl.requestFullscreen({ navigationUI: 'hide' } as FullscreenOptions);
-        } else if (rootEl.webkitRequestFullscreen) {
-          await rootEl.webkitRequestFullscreen();
-        }
+        userExitedFullscreenRef.current = false;
+        await enterFullscreen();
       }
     } catch {
       // Ignore if browser blocks fullscreen
     }
   };
+
+  // Automatically request fullscreen for ALL connected clients when presentation starts (countdown or playing)
+  useEffect(() => {
+    const prev = prevPhaseRef.current;
+    prevPhaseRef.current = phase;
+
+    if (phase === 'waiting') {
+      userExitedFullscreenRef.current = false;
+      return;
+    }
+
+    if (!supportsFullscreen || userExitedFullscreenRef.current) return;
+
+    const justStarted = prev === 'waiting' && (phase === 'countdown' || phase === 'playing');
+    const doc = document as Document & { webkitFullscreenElement?: Element | null };
+    const alreadyFs = Boolean(doc.fullscreenElement || doc.webkitFullscreenElement);
+
+    if (alreadyFs) return;
+
+    let cancelled = false;
+    const armGestureFallback = () => {
+      if (cancelled || userExitedFullscreenRef.current) return;
+      setNeedsFullscreenTap(true);
+      const onFirstGesture = () => {
+        if (userExitedFullscreenRef.current) return;
+        void enterFullscreen();
+        window.removeEventListener('pointerdown', onFirstGesture, true);
+        window.removeEventListener('keydown', onFirstGesture, true);
+      };
+      window.addEventListener('pointerdown', onFirstGesture, { capture: true, once: true });
+      window.addEventListener('keydown', onFirstGesture, { capture: true, once: true });
+      return () => {
+        window.removeEventListener('pointerdown', onFirstGesture, true);
+        window.removeEventListener('keydown', onFirstGesture, true);
+      };
+    };
+
+    let cleanupGesture: (() => void) | undefined;
+
+    if (justStarted) {
+      void enterFullscreen().then((entered) => {
+        if (!entered && !cancelled) {
+          cleanupGesture = armGestureFallback();
+        }
+      });
+    } else {
+      cleanupGesture = armGestureFallback();
+    }
+
+    return () => {
+      cancelled = true;
+      cleanupGesture?.();
+    };
+  }, [phase, supportsFullscreen, enterFullscreen]);
 
   // Auto-play looped background music (and unlock smoothly on first gesture if browser blocks autoplay)
   useEffect(() => {
@@ -1568,6 +1663,46 @@ export function App() {
         )}
       </AnimatePresence>
 
+      {/* Auto-Fullscreen Prompt Pill for Viewers if browser blocked programmatic fullscreen */}
+      <AnimatePresence>
+        {phase !== 'waiting' && supportsFullscreen && !isFullscreen && needsFullscreenTap && (
+          <motion.button
+            type="button"
+            initial={{ opacity: 0, y: -14 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -14 }}
+            onClick={() => {
+              userExitedFullscreenRef.current = false;
+              void enterFullscreen();
+            }}
+            style={{
+              position: 'fixed',
+              top: 'max(58px, calc(env(safe-area-inset-top) + 48px))',
+              left: '50%',
+              transform: 'translateX(-50%)',
+              zIndex: 62,
+              maxWidth: 'calc(100vw - 24px)',
+              cursor: 'pointer',
+              padding: '8px 16px',
+              borderRadius: 999,
+              border: '1.5px solid #f7fffc',
+              background: '#66d8c1',
+              color: '#063b3b',
+              fontSize: '0.78rem',
+              fontWeight: 900,
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: 7,
+              boxShadow: '0 10px 28px rgba(0, 0, 0, 0.45)',
+              whiteSpace: 'nowrap',
+            }}
+          >
+            <Maximize2 size={14} style={{ flexShrink: 0 }} />
+            <span>Toca aquí para Pantalla Completa</span>
+          </motion.button>
+        )}
+      </AnimatePresence>
+
       {/* Main Content */}
       {phase !== 'playing' ? (
         <WaitingStage
@@ -1577,6 +1712,12 @@ export function App() {
           onTogglePalette={togglePalette}
           onStartNow={startNow}
           onStartCountdown={startCountdown}
+          onEnterFullscreen={() => {
+            userExitedFullscreenRef.current = false;
+            void enterFullscreen();
+          }}
+          isFullscreen={isFullscreen}
+          supportsFullscreen={supportsFullscreen}
           connectedCount={connectedCount}
           syncConnected={syncConnected}
         />

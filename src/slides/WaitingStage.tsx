@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Eye, EyeOff, Lock, Palette, Play, Radio, Timer, Users } from 'lucide-react';
+import { Eye, EyeOff, Lock, Maximize2, Palette, Play, Radio, Timer, Users } from 'lucide-react';
 import { InnovaLogo } from '../components/InnovaLogo';
 import type { PaletteMode } from '../components/WrappedArtBackdrop';
 import { WRAPPED_DATA } from '../data/wrappedData';
@@ -12,6 +12,9 @@ interface WaitingStageProps {
   onTogglePalette: () => void;
   onStartNow: (password: string) => Promise<string | null>;
   onStartCountdown: (password: string) => Promise<string | null>;
+  onEnterFullscreen: () => void;
+  isFullscreen: boolean;
+  supportsFullscreen: boolean;
   connectedCount: number;
   syncConnected: boolean;
 }
@@ -23,6 +26,9 @@ export const WaitingStage: React.FC<WaitingStageProps> = ({
   onTogglePalette,
   onStartNow,
   onStartCountdown,
+  onEnterFullscreen,
+  isFullscreen,
+  supportsFullscreen,
   connectedCount,
   syncConnected,
 }) => {
@@ -48,6 +54,10 @@ export const WaitingStage: React.FC<WaitingStageProps> = ({
     }
 
     setError(null);
+    // Request fullscreen synchronously inside the user gesture before awaiting async start
+    if (trimmed === 'campusx100pre') {
+      onEnterFullscreen();
+    }
     setSubmitting(kind);
     try {
       const errMsg = kind === 'now' ? await onStartNow(trimmed) : await onStartCountdown(trimmed);
@@ -419,6 +429,33 @@ export const WaitingStage: React.FC<WaitingStageProps> = ({
                 Quien ingrese la contraseña controlará la presentación para todos. Espectadores: solo esperen al inicio.
               </span>
             </p>
+
+            {supportsFullscreen && !isFullscreen && (
+              <motion.button
+                type="button"
+                whileHover={{ scale: 1.03 }}
+                whileTap={{ scale: 0.96 }}
+                onClick={onEnterFullscreen}
+                className="liquid-pill"
+                style={{
+                  marginTop: 10,
+                  maxWidth: '100%',
+                  cursor: 'pointer',
+                  padding: '8px 16px',
+                  borderRadius: 999,
+                  color: '#66d8c1',
+                  fontWeight: 800,
+                  fontSize: '0.78rem',
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  gap: 7,
+                }}
+              >
+                <Maximize2 size={14} style={{ flexShrink: 0 }} />
+                <span>Espectadores: activar Pantalla Completa</span>
+              </motion.button>
+            )}
           </motion.div>
         ) : (
           <motion.div
