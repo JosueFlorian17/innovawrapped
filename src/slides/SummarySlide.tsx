@@ -143,28 +143,28 @@ export const SummarySlide: React.FC<SummarySlideProps> = ({
       const listY = bannerH + 58;
       ctx.fillStyle = activeAccent;
       ctx.font = '700 22px Plus Jakarta Sans, sans-serif';
-      ctx.fillText('Top Grants & Líneas', 48, listY);
+      ctx.fillText('Top Momentos 2026', 48, listY);
       ctx.fillText('Top Hitos 2026', 420, listY);
 
       const leftList = [
-        '1. Gates Foundation',
-        '2. Stanford University',
-        '3. Análisis Espacial',
-        '4. Ciencia de Datos',
-        '5. IA en Salud',
+        '1. 3 Gabrieles a la vez',
+        '2. Familia Amish',
+        '3. Honor a Dillman (Paintball)',
+        '4. InnovaLab por el Mundo',
+        '5. 300 L de Cerveza',
       ];
       const rightList = [
         `1. ${WRAPPED_DATA.papers.total} Papers Publicados`,
-        `2. 30 Catedrales · 300 L`,
-        `3. ${WRAPPED_DATA.impact.genomes} Genomas`,
-        `4. ${WRAPPED_DATA.impact.campusGraduates} Campus`,
-        `5. Core Diseño Desbloqueado`,
+        '2. 30 Catedrales',
+        '3. ~45 Reuniones de Martes',
+        '4. 2 Bodas en el Lab',
+        '5. Core Diseño Desbloqueado',
       ];
 
       ctx.fillStyle = '#f7fffc';
-      ctx.font = '700 26px Plus Jakarta Sans, sans-serif';
-      leftList.forEach((line, i) => ctx.fillText(line, 48, listY + 46 + i * 42));
-      rightList.forEach((line, i) => ctx.fillText(line, 420, listY + 46 + i * 42));
+      ctx.font = '700 24px Plus Jakarta Sans, sans-serif';
+      leftList.forEach((line, i) => ctx.fillText(line, 48, listY + 46 + i * 42, 352));
+      rightList.forEach((line, i) => ctx.fillText(line, 420, listY + 46 + i * 42, 340));
 
       // Divider
       ctx.strokeStyle = 'rgba(255,255,255,0.16)';
@@ -177,15 +177,20 @@ export const SummarySlide: React.FC<SummarySlideProps> = ({
       // Big Bottom Split Stat
       ctx.fillStyle = 'rgba(247,255,252,0.68)';
       ctx.font = '700 22px Plus Jakarta Sans, sans-serif';
-      ctx.fillText('Fondos Captados', 48, 842);
+      ctx.fillText('Proyectos Nuevos', 48, 842);
       ctx.fillText('Equipo InnovaLab', 420, 842);
 
       ctx.fillStyle = activeAccent;
       ctx.font = '900 58px Outfit, sans-serif';
-      ctx.fillText(WRAPPED_DATA.grants.totalFunding, 48, 910);
+      ctx.fillText(String(WRAPPED_DATA.grants.won), 48, 908);
+
+      ctx.fillStyle = 'rgba(247,255,252,0.74)';
+      ctx.font = '600 18px Plus Jakarta Sans, sans-serif';
+      ctx.fillText('Gates Foundation · Stanford', 48, 942, 352);
 
       ctx.fillStyle = '#f7fffc';
-      ctx.fillText(`${WRAPPED_DATA.team.length} personas`, 420, 910);
+      ctx.font = '900 58px Outfit, sans-serif';
+      ctx.fillText(`${WRAPPED_DATA.team.length} personas`, 420, 908);
 
       // Footer
       ctx.strokeStyle = 'rgba(255,255,255,0.12)';
@@ -353,14 +358,14 @@ export const SummarySlide: React.FC<SummarySlideProps> = ({
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 14, fontSize: '0.73rem' }}>
             <div>
               <div style={{ color: activeAccent, fontWeight: 700, fontSize: '0.66rem', marginBottom: 4 }}>
-                Top Grants & Líneas
+                Top Momentos 2026
               </div>
               <ol style={{ listStyle: 'none', display: 'flex', flexDirection: 'column', gap: 2, fontWeight: 700 }}>
-                <li>1. Gates Foundation</li>
-                <li>2. Stanford University</li>
-                <li>3. Análisis Espacial</li>
-                <li>4. Ciencia de Datos</li>
-                <li>5. IA en Salud</li>
+                <li>1. 3 Gabrieles a la vez</li>
+                <li>2. Familia Amish</li>
+                <li>3. Honor a Dillman (Paintball)</li>
+                <li>4. InnovaLab por el Mundo</li>
+                <li>5. 300 L de Cerveza</li>
               </ol>
             </div>
 
@@ -370,9 +375,9 @@ export const SummarySlide: React.FC<SummarySlideProps> = ({
               </div>
               <ol style={{ listStyle: 'none', display: 'flex', flexDirection: 'column', gap: 2, fontWeight: 700 }}>
                 <li>1. {WRAPPED_DATA.papers.total} Papers Publicados</li>
-                <li>2. 30 Catedrales · 300 L</li>
-                <li>3. {WRAPPED_DATA.impact.genomes} Genomas</li>
-                <li>4. {WRAPPED_DATA.impact.campusGraduates} Campus</li>
+                <li>2. 30 Catedrales</li>
+                <li>3. ~45 Reuniones de Martes</li>
+                <li>4. 2 Bodas en el Lab</li>
                 <li>5. Core Diseño Desbloqueado</li>
               </ol>
             </div>
@@ -389,10 +394,13 @@ export const SummarySlide: React.FC<SummarySlideProps> = ({
           >
             <div>
               <div style={{ fontSize: '0.66rem', color: 'rgba(247,255,252,0.68)', fontWeight: 700 }}>
-                Fondos Captados
+                Proyectos Nuevos
               </div>
               <div className="font-display" style={{ fontSize: '1.45rem', fontWeight: 900, color: activeAccent, lineHeight: 1.05 }}>
-                {WRAPPED_DATA.grants.totalFunding}
+                {WRAPPED_DATA.grants.won}
+              </div>
+              <div style={{ fontSize: '0.6rem', color: 'rgba(247,255,252,0.72)', fontWeight: 600, marginTop: 2 }}>
+                Gates Foundation · Stanford
               </div>
             </div>
             <div>
