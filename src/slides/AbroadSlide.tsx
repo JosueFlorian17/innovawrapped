@@ -7,15 +7,52 @@ interface AbroadSlideProps {
   isSober?: boolean;
 }
 
+const ABROAD_ITEMS = [
+  {
+    src: assetUrl('photos/extranjero-1.jpg'),
+    alt: 'GBPN Policy Reform Workshop',
+    caption: 'GBPN Workshop · Policy Reform',
+    accent: '#f7fffc',
+    objectPosition: '50% 35%',
+  },
+  {
+    src: assetUrl('photos/extranjero-2.jpg'),
+    alt: 'TropMed 26 ASTMH Annual Meeting',
+    caption: 'TropMed 26 · ASTMH Annual Meeting',
+    accent: '#66d8c1',
+    objectPosition: '50% 35%',
+  },
+  {
+    src: assetUrl('photos/rockefeller-gabriel.png'),
+    alt: 'Gabriel Carrasco en Rockefeller Foundation Bellagio Center',
+    caption: 'Gabriel · Rockefeller Foundation (Bellagio)',
+    accent: '#66d8c1',
+    objectPosition: '50% 25%',
+  },
+  {
+    src: assetUrl('photos/salurbal-panama.png'),
+    alt: 'SALURBAL Panamá 2026',
+    caption: 'SALURBAL Panamá',
+    accent: '#f7fffc',
+    objectPosition: '50% 30%',
+  },
+];
+
 export const AbroadSlide: React.FC<AbroadSlideProps> = ({ isSober = false }) => {
   return (
     <div
+      className="no-scrollbar"
+      data-interactive="true"
       style={{
         width: '100%',
+        maxHeight: '100%',
+        overflowY: 'auto',
+        overflowX: 'hidden',
         display: 'flex',
         flexDirection: 'column',
-        gap: 'clamp(14px, 2.6vh, 24px)',
+        gap: 'clamp(10px, 2vh, 18px)',
         position: 'relative',
+        paddingBlock: 4,
       }}
     >
       {/* Subtle flying airplane across top sky */}
@@ -28,7 +65,7 @@ export const AbroadSlide: React.FC<AbroadSlideProps> = ({ isSober = false }) => 
           height: 150,
           pointerEvents: 'none',
           zIndex: 0,
-          opacity: 0.55,
+          opacity: 0.5,
           overflow: 'hidden',
         }}
       >
@@ -50,84 +87,96 @@ export const AbroadSlide: React.FC<AbroadSlideProps> = ({ isSober = false }) => 
         />
       </div>
 
-      <div style={{ position: 'relative', zIndex: 2 }}>
-        <div style={{ display: 'inline-flex', alignItems: 'center', gap: 8, color: '#66d8c1', fontWeight: 700, fontSize: '0.94rem', marginBottom: 4 }}>
-          <Plane size={17} />
-          <span>De Lima para el mundo</span>
+      <div
+        style={{
+          position: 'relative',
+          zIndex: 2,
+          display: 'flex',
+          flexWrap: 'wrap',
+          alignItems: 'flex-end',
+          justifyContent: 'space-between',
+          gap: 8,
+        }}
+      >
+        <div>
+          <div style={{ display: 'inline-flex', alignItems: 'center', gap: 8, color: '#66d8c1', fontWeight: 700, fontSize: '0.88rem', marginBottom: 2 }}>
+            <Plane size={16} />
+            <span>De Lima para el mundo</span>
+          </div>
+          <h2 className="font-display" style={{ fontSize: 'clamp(1.55rem, 4vw, 2.7rem)', fontWeight: 900, lineHeight: 1.04 }}>
+            InnovaLab en el <span style={{ color: '#66d8c1' }}>extranjero</span>
+          </h2>
         </div>
-        <h2 className="font-display" style={{ fontSize: 'clamp(1.75rem, 4.4vw, 3rem)', fontWeight: 900, lineHeight: 1.04 }}>
-          InnovaLab en el <span style={{ color: '#66d8c1' }}>extranjero</span>
-        </h2>
+
+        <span
+          className="liquid-pill"
+          style={{
+            padding: '5px 13px',
+            borderRadius: 999,
+            fontSize: 'clamp(0.72rem, 1.4vw, 0.84rem)',
+            fontWeight: 800,
+            color: '#66d8c1',
+          }}
+        >
+          ...entre otros destinos
+        </span>
       </div>
 
-      {/* 2 Real Abroad Photos */}
+      {/* 4 Real Abroad Photos (2x2 responsive grid, always bounded inside viewport) */}
       <div
         style={{
           position: 'relative',
           zIndex: 2,
           display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))',
-          gap: 'clamp(12px, 2.5vw, 24px)',
-          alignItems: 'center',
+          gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
+          gap: 'clamp(10px, 2vw, 18px)',
+          alignItems: 'start',
         }}
       >
-        <motion.div
-          initial={{ opacity: 0, y: 18 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.14, duration: 0.5 }}
-          style={{ display: 'flex', flexDirection: 'column', gap: 8 }}
-        >
-          <div
-            style={{
-              width: '100%',
-              aspectRatio: '16 / 10',
-              maxHeight: '38vh',
-              borderRadius: 18,
-              overflow: 'hidden',
-              border: `2px solid ${isSober ? '#66d8c1' : 'rgba(255,255,255,0.32)'}`,
-              boxShadow: '0 18px 40px rgba(0,0,0,0.48)',
-              background: '#063b3b',
-            }}
+        {ABROAD_ITEMS.map((item, idx) => (
+          <motion.div
+            key={item.caption}
+            initial={{ opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.1 + idx * 0.08, duration: 0.45 }}
+            style={{ display: 'flex', flexDirection: 'column', gap: 5 }}
           >
-            <img
-              src={assetUrl('photos/extranjero-1.jpg')}
-              alt="GBPN Policy Reform Workshop"
-              style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
-            />
-          </div>
-          <div style={{ fontSize: '0.84rem', fontWeight: 700, color: '#f7fffc' }}>
-            GBPN Workshop · Policy Reform
-          </div>
-        </motion.div>
-
-        <motion.div
-          initial={{ opacity: 0, y: 18 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.24, duration: 0.5 }}
-          style={{ display: 'flex', flexDirection: 'column', gap: 8 }}
-        >
-          <div
-            style={{
-              width: '100%',
-              aspectRatio: '16 / 10',
-              maxHeight: '38vh',
-              borderRadius: 18,
-              overflow: 'hidden',
-              border: `2px solid ${isSober ? '#66d8c1' : 'rgba(255,255,255,0.32)'}`,
-              boxShadow: '0 18px 40px rgba(0,0,0,0.48)',
-              background: '#063b3b',
-            }}
-          >
-            <img
-              src={assetUrl('photos/extranjero-2.jpg')}
-              alt="TropMed 26 ASTMH Annual Meeting"
-              style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
-            />
-          </div>
-          <div style={{ fontSize: '0.84rem', fontWeight: 700, color: '#66d8c1' }}>
-            TropMed 26 · ASTMH Annual Meeting
-          </div>
-        </motion.div>
+            <div
+              style={{
+                width: '100%',
+                aspectRatio: '16 / 10',
+                maxHeight: '24vh',
+                borderRadius: 15,
+                overflow: 'hidden',
+                border: `2px solid ${isSober ? '#66d8c1' : 'rgba(255,255,255,0.32)'}`,
+                boxShadow: '0 14px 30px rgba(0,0,0,0.45)',
+                background: '#063b3b',
+              }}
+            >
+              <img
+                src={item.src}
+                alt={item.alt}
+                style={{
+                  width: '100%',
+                  height: '100%',
+                  objectFit: 'cover',
+                  objectPosition: item.objectPosition,
+                  display: 'block',
+                }}
+              />
+            </div>
+            <div
+              style={{
+                fontSize: 'clamp(0.7rem, 1.35vw, 0.84rem)',
+                fontWeight: 700,
+                color: item.accent,
+                lineHeight: 1.25,
+              }}
+            >
+              {item.caption}
+            </div>
+          </motion.div>
+        ))}
       </div>
     </div>
   );
