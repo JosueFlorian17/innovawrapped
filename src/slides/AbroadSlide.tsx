@@ -34,7 +34,7 @@ const ABROAD_ITEMS = [
     alt: 'SALURBAL Panamá 2026',
     caption: 'SALURBAL Panamá',
     accent: '#f7fffc',
-    objectPosition: '50% 30%',
+    objectPosition: '50% 55%',
   },
 ];
 
@@ -87,39 +87,14 @@ export const AbroadSlide: React.FC<AbroadSlideProps> = ({ isSober = false }) => 
         />
       </div>
 
-      <div
-        style={{
-          position: 'relative',
-          zIndex: 2,
-          display: 'flex',
-          flexWrap: 'wrap',
-          alignItems: 'flex-end',
-          justifyContent: 'space-between',
-          gap: 8,
-        }}
-      >
-        <div>
-          <div style={{ display: 'inline-flex', alignItems: 'center', gap: 8, color: '#66d8c1', fontWeight: 700, fontSize: '0.88rem', marginBottom: 2 }}>
-            <Plane size={16} />
-            <span>De Lima para el mundo</span>
-          </div>
-          <h2 className="font-display" style={{ fontSize: 'clamp(1.55rem, 4vw, 2.7rem)', fontWeight: 900, lineHeight: 1.04 }}>
-            InnovaLab en el <span style={{ color: '#66d8c1' }}>extranjero</span>
-          </h2>
+      <div style={{ position: 'relative', zIndex: 2 }}>
+        <div style={{ display: 'inline-flex', alignItems: 'center', gap: 8, color: '#66d8c1', fontWeight: 700, fontSize: '0.88rem', marginBottom: 2 }}>
+          <Plane size={16} />
+          <span>De Lima para el mundo</span>
         </div>
-
-        <span
-          className="liquid-pill"
-          style={{
-            padding: '5px 13px',
-            borderRadius: 999,
-            fontSize: 'clamp(0.72rem, 1.4vw, 0.84rem)',
-            fontWeight: 800,
-            color: '#66d8c1',
-          }}
-        >
-          ...entre otros destinos
-        </span>
+        <h2 className="font-display" style={{ fontSize: 'clamp(1.55rem, 4vw, 2.7rem)', fontWeight: 900, lineHeight: 1.04 }}>
+          InnovaLab en el <span style={{ color: '#66d8c1' }}>extranjero</span>
+        </h2>
       </div>
 
       {/* 4 Real Abroad Photos (2x2 responsive grid, always bounded inside viewport) */}
@@ -178,6 +153,32 @@ export const AbroadSlide: React.FC<AbroadSlideProps> = ({ isSober = false }) => 
           </motion.div>
         ))}
       </div>
+
+      <motion.div
+        initial={{ opacity: 0, y: 8 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ delay: 0.42, duration: 0.4 }}
+        style={{
+          position: 'relative',
+          zIndex: 2,
+          display: 'flex',
+          justifyContent: 'center',
+          marginTop: 2,
+        }}
+      >
+        <span
+          className="liquid-pill"
+          style={{
+            padding: '6px 16px',
+            borderRadius: 999,
+            fontSize: 'clamp(0.76rem, 1.5vw, 0.88rem)',
+            fontWeight: 800,
+            color: '#66d8c1',
+          }}
+        >
+          ...entre otros destinos
+        </span>
+      </motion.div>
     </div>
   );
 };
