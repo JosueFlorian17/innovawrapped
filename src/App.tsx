@@ -26,7 +26,6 @@ import { WaitingStage } from './slides/WaitingStage';
 import { IntroSlide } from './slides/IntroSlide';
 import { TeaserSlide } from './slides/TeaserSlide';
 import { PapersSlide } from './slides/PapersSlide';
-import { RaceSlide } from './slides/RaceSlide';
 import { ImpactSlide } from './slides/ImpactSlide';
 import { GrantsSlide } from './slides/GrantsSlide';
 import { GrantGuessSlide } from './slides/GrantGuessSlide';
@@ -152,7 +151,6 @@ export function App() {
       { id: 'fun-catedrales', variant: 'intro' },
       { id: 'fun-tuesdays', variant: 'cores' },
       { id: 'papers', variant: 'papers' },
-      { id: 'race-quarters', variant: 'papers' },
       { id: 'impact', variant: 'impact' },
       { id: 'abroad', variant: 'impact' },
       { id: 'grant-guess', variant: 'teaser' },
@@ -1195,8 +1193,6 @@ export function App() {
         return <FunSlide variant="tuesdays" isSober={isSober} />;
       case 'papers':
         return <PapersSlide isSober={isSober} />;
-      case 'race-quarters':
-        return <RaceSlide mode="quarters" isSober={isSober} />;
       case 'impact':
         return <ImpactSlide isSober={isSober} />;
       case 'abroad':
