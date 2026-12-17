@@ -598,8 +598,8 @@ export const WRAPPED_DATA = {
       accentColor: '#f87171',
     },
     {
-      id: 'nuek',
-      name: 'Ñuek',
+      id: 'edson',
+      name: 'Edson',
       role: 'Estudiante Doctoral',
       photo: assetUrl('team/nuek.avif'),
       badge: 'Inicio del Doctorado',
