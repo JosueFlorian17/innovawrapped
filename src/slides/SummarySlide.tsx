@@ -9,6 +9,7 @@ interface SummarySlideProps {
   onRestart: () => void;
   onJumpToMember: (idx: number) => void;
   isSober?: boolean;
+  isMaster?: boolean;
 }
 
 type CardPattern = 'checker' | 'stripes' | 'spiral' | 'dots';
@@ -24,6 +25,7 @@ export const SummarySlide: React.FC<SummarySlideProps> = ({
   onRestart,
   onJumpToMember,
   isSober = false,
+  isMaster = true,
 }) => {
   const [pattern, setPattern] = useState<CardPattern>('checker');
   const [downloading, setDownloading] = useState(false);
@@ -156,7 +158,7 @@ export const SummarySlide: React.FC<SummarySlideProps> = ({
         `2. ${WRAPPED_DATA.papers.citations}+ Citas`,
         `3. ${WRAPPED_DATA.impact.genomes} Genomas`,
         `4. ${WRAPPED_DATA.impact.campusGraduates} Campus`,
-        `5. ${WRAPPED_DATA.cores.closedCount} Cores Cerrados`,
+        `5. Core Diseño Desbloqueado`,
       ];
 
       ctx.fillStyle = '#f7fffc';
@@ -371,7 +373,7 @@ export const SummarySlide: React.FC<SummarySlideProps> = ({
                 <li>2. {WRAPPED_DATA.papers.citations}+ Citas</li>
                 <li>3. {WRAPPED_DATA.impact.genomes} Genomas</li>
                 <li>4. {WRAPPED_DATA.impact.campusGraduates} Campus</li>
-                <li>5. {WRAPPED_DATA.cores.closedCount} Cores Cerrados</li>
+                <li>5. Core Diseño Desbloqueado</li>
               </ol>
             </div>
           </div>
@@ -421,10 +423,10 @@ export const SummarySlide: React.FC<SummarySlideProps> = ({
                   alt={m.name}
                   onClick={(e) => {
                     e.stopPropagation();
-                    onJumpToMember(idx);
+                    if (isMaster) onJumpToMember(idx);
                   }}
                   style={{
-                    cursor: 'pointer',
+                    cursor: isMaster ? 'pointer' : 'default',
                     width: 24,
                     height: 24,
                     borderRadius: '50%',
@@ -516,28 +518,30 @@ export const SummarySlide: React.FC<SummarySlideProps> = ({
             {downloading ? 'Generando...' : 'Descargar tarjeta'}
           </button>
 
-          <button
-            onClick={(e) => {
-              e.stopPropagation();
-              onRestart();
-            }}
-            className="liquid-pill"
-            style={{
-              cursor: 'pointer',
-              padding: '12px 18px',
-              borderRadius: 999,
-              color: '#f7fffc',
-              fontWeight: 700,
-              fontSize: '0.88rem',
-              display: 'inline-flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              gap: 8,
-            }}
-          >
-            <RotateCcw size={15} />
-            Volver a ver
-          </button>
+          {isMaster && (
+            <button
+              onClick={(e) => {
+                e.stopPropagation();
+                onRestart();
+              }}
+              className="liquid-pill"
+              style={{
+                cursor: 'pointer',
+                padding: '12px 18px',
+                borderRadius: 999,
+                color: '#f7fffc',
+                fontWeight: 700,
+                fontSize: '0.88rem',
+                display: 'inline-flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                gap: 8,
+              }}
+            >
+              <RotateCcw size={15} />
+              Volver a ver
+            </button>
+          )}
         </div>
       </motion.div>
     </div>

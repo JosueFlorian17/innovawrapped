@@ -1,0 +1,146 @@
+import React from 'react';
+import { motion } from 'framer-motion';
+import { Trophy } from 'lucide-react';
+import { WRAPPED_DATA } from '../data/wrappedData';
+
+interface ThreeGabrielsSlideProps {
+  isSober?: boolean;
+}
+
+export const ThreeGabrielsSlide: React.FC<ThreeGabrielsSlideProps> = ({ isSober = false }) => {
+  const { threeGabriels } = WRAPPED_DATA;
+
+  return (
+    <div
+      style={{
+        width: '100%',
+        height: '100%',
+        display: 'flex',
+        flexDirection: 'column',
+        alignItems: 'center',
+        justifyContent: 'center',
+        textAlign: 'center',
+        gap: 'clamp(18px, 3vh, 30px)',
+      }}
+    >
+      <div>
+        <motion.div
+          initial={{ opacity: 0, scale: 0.85, y: 10 }}
+          animate={{ opacity: 1, scale: 1, y: 0 }}
+          transition={{ duration: 0.45 }}
+          style={{
+            display: 'inline-flex',
+            alignItems: 'center',
+            gap: 8,
+            padding: '7px 16px',
+            borderRadius: 999,
+            background: '#66d8c1',
+            color: '#063b3b',
+            fontSize: 'clamp(0.76rem, 1.5vw, 0.9rem)',
+            fontWeight: 900,
+            letterSpacing: '0.05em',
+            textTransform: 'uppercase',
+            boxShadow: '0 10px 28px rgba(102, 216, 193, 0.35)',
+            marginBottom: 14,
+          }}
+        >
+          <Trophy size={15} />
+          <span>{threeGabriels.badge}</span>
+        </motion.div>
+
+        <motion.h2
+          initial={{ opacity: 0, y: 16 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.12, duration: 0.55 }}
+          className="font-display"
+          style={{
+            fontSize: 'clamp(1.9rem, 5.2vw, 3.6rem)',
+            fontWeight: 900,
+            lineHeight: 1.04,
+            color: '#f7fffc',
+            maxWidth: 780,
+          }}
+        >
+          Tuvimos{' '}
+          <span
+            style={
+              isSober
+                ? { color: '#66d8c1' }
+                : {
+                    background: 'linear-gradient(95deg, #66d8c1 0%, #38bdf8 50%, #fb923c 100%)',
+                    WebkitBackgroundClip: 'text',
+                    WebkitTextFillColor: 'transparent',
+                  }
+            }
+          >
+            3 Gabrieles
+          </span>{' '}
+          simultáneamente
+        </motion.h2>
+      </div>
+
+      {/* 3 Photo Cards (Dill, Gabriel & Bryan as placeholders until user sends final photos) */}
+      <div
+        style={{
+          display: 'grid',
+          gridTemplateColumns: 'repeat(3, minmax(0, 1fr))',
+          gap: 'clamp(12px, 2.8vw, 28px)',
+          width: '100%',
+          maxWidth: 780,
+        }}
+      >
+        {threeGabriels.photos.map((item, idx) => (
+          <motion.div
+            key={item.id}
+            initial={{ opacity: 0, y: 24, rotate: idx === 0 ? -3 : idx === 2 ? 3 : 0 }}
+            animate={{ opacity: 1, y: 0, rotate: idx === 0 ? -2 : idx === 2 ? 2 : 0 }}
+            transition={{ delay: 0.22 + idx * 0.12, duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
+            className="liquid-surface"
+            style={{
+              borderRadius: 22,
+              padding: 'clamp(8px, 1.4vw, 12px)',
+              border: `2px solid ${item.color}`,
+              boxShadow: `0 20px 44px rgba(0,0,0,0.45), 0 0 28px ${item.color}36`,
+              display: 'flex',
+              flexDirection: 'column',
+              gap: 10,
+            }}
+          >
+            <div
+              style={{
+                width: '100%',
+                aspectRatio: '1 / 1',
+                borderRadius: 15,
+                overflow: 'hidden',
+                background: '#063b3b',
+              }}
+            >
+              <img
+                src={item.photo}
+                alt={item.label}
+                style={{
+                  width: '100%',
+                  height: '100%',
+                  objectFit: 'cover',
+                  display: 'block',
+                }}
+              />
+            </div>
+
+            <div
+              className="font-display"
+              style={{
+                fontSize: 'clamp(0.88rem, 1.9vw, 1.15rem)',
+                fontWeight: 800,
+                color: item.color,
+                paddingBottom: 2,
+              }}
+            >
+              {item.label}
+            </div>
+          </motion.div>
+        ))}
+      </div>
+    </div>
+  );
+};

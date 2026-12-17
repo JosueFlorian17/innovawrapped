@@ -36,7 +36,7 @@ export const FunSlide: React.FC<FunSlideProps> = ({ variant, isSober = false }) 
               color: '#f7fffc',
             }}
           >
-            ~<AnimatedCounter value={30} />
+            <AnimatedCounter value={30} />
           </motion.div>
 
           <motion.h2
@@ -49,13 +49,43 @@ export const FunSlide: React.FC<FunSlideProps> = ({ variant, isSober = false }) 
             catedrales compartidas.
           </motion.h2>
 
+          <motion.div
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.34 }}
+            className="liquid-pill"
+            style={{
+              marginTop: 14,
+              display: 'inline-flex',
+              alignItems: 'baseline',
+              gap: 10,
+              padding: '10px 18px',
+              borderRadius: 999,
+            }}
+          >
+            <span
+              className="font-display"
+              style={{
+                fontSize: 'clamp(1.5rem, 3.6vw, 2.2rem)',
+                fontWeight: 900,
+                color: '#66d8c1',
+                lineHeight: 1,
+              }}
+            >
+              <AnimatedCounter value={300} /> L
+            </span>
+            <span style={{ fontSize: 'clamp(0.88rem, 1.8vw, 1.05rem)', fontWeight: 700, color: '#f7fffc' }}>
+              de cerveza en total
+            </span>
+          </motion.div>
+
           <motion.p
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
-            transition={{ delay: 0.38 }}
+            transition={{ delay: 0.44 }}
             style={{ marginTop: 14, fontSize: '0.96rem', color: 'rgba(247,255,252,0.8)', lineHeight: 1.5 }}
           >
-            Entre celebraciones de papers, sustentaciones, bodas y cierres de año del equipo.
+            300 litros de cerveza y 30 catedrales entre celebraciones de papers, sustentaciones, bodas y cierres de año del equipo.
           </motion.p>
         </div>
 

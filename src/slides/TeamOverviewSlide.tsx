@@ -6,11 +6,13 @@ import { assetUrl } from '../utils/asset';
 interface TeamOverviewSlideProps {
   onSelectMember: (memberIdx: number) => void;
   isSober?: boolean;
+  isMaster?: boolean;
 }
 
 export const TeamOverviewSlide: React.FC<TeamOverviewSlideProps> = ({
   onSelectMember,
   isSober = false,
+  isMaster = true,
 }) => {
   const [pausedScroll, setPausedScroll] = useState(false);
 
@@ -26,10 +28,10 @@ export const TeamOverviewSlide: React.FC<TeamOverviewSlideProps> = ({
         type="button"
         onClick={(e) => {
           e.stopPropagation();
-          onSelectMember(idx);
+          if (isMaster) onSelectMember(idx);
         }}
         style={{
-          cursor: 'pointer',
+          cursor: isMaster ? 'pointer' : 'default',
           border: 'none',
           background: 'transparent',
           display: 'flex',
@@ -46,13 +48,13 @@ export const TeamOverviewSlide: React.FC<TeamOverviewSlideProps> = ({
             width: 'clamp(74px, 11vw, 108px)',
             height: 'clamp(74px, 11vw, 108px)',
             borderRadius: '50%',
-            padding: 3,
+            padding: 3.5,
             background: isSober
-              ? '#66d8c1'
+              ? member.accentColor
               : `linear-gradient(135deg, ${member.accentColor}, #ffffff)`,
             boxShadow: isSober
-              ? '0 12px 26px rgba(0,0,0,0.45)'
-              : `0 12px 32px rgba(0,0,0,0.48), 0 0 24px ${member.accentColor}40`,
+              ? `0 12px 26px rgba(0,0,0,0.45), 0 0 18px ${member.accentColor}45`
+              : `0 12px 32px rgba(0,0,0,0.48), 0 0 24px ${member.accentColor}50`,
           }}
         >
           <div

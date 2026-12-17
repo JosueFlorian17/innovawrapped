@@ -1,6 +1,6 @@
 import React from 'react';
 import { motion } from 'framer-motion';
-import { AnimatedCounter } from '../components/AnimatedCounter';
+import { Palette, Sparkles } from 'lucide-react';
 import { WRAPPED_DATA } from '../data/wrappedData';
 
 interface CoresSlideProps {
@@ -8,157 +8,147 @@ interface CoresSlideProps {
 }
 
 export const CoresSlide: React.FC<CoresSlideProps> = ({ isSober = false }) => {
-  const { cores } = WRAPPED_DATA;
+  const { coreDesign } = WRAPPED_DATA;
 
   return (
     <div
       style={{
         width: '100%',
+        height: '100%',
         display: 'flex',
         flexDirection: 'column',
-        gap: 'clamp(16px, 2.8vh, 28px)',
+        alignItems: 'center',
+        justifyContent: 'center',
+        textAlign: 'center',
+        gap: 'clamp(18px, 3.2vh, 32px)',
       }}
     >
-      <motion.h2
-        initial={{ opacity: 0, y: 16 }}
-        animate={{ opacity: 1, y: 0 }}
-        className="font-display"
-        style={{
-          fontSize: 'clamp(1.75rem, 4.4vw, 3rem)',
-          fontWeight: 900,
-          lineHeight: 1.04,
-          color: '#f7fffc',
-        }}
-      >
-        <span style={{ color: '#66d8c1' }}>{cores.closedCount} cores cerrados</span> y{' '}
-        <span style={{ color: isSober ? '#f7fffc' : '#c4a7f5' }}>{cores.openCount} abiertos</span> en marcha.
-      </motion.h2>
+      <div>
+        <motion.div
+          initial={{ opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.45 }}
+          className="liquid-pill"
+          style={{
+            display: 'inline-flex',
+            alignItems: 'center',
+            gap: 8,
+            padding: '7px 16px',
+            borderRadius: 999,
+            color: '#66d8c1',
+            fontSize: 'clamp(0.78rem, 1.5vw, 0.92rem)',
+            fontWeight: 800,
+            letterSpacing: '0.04em',
+            textTransform: 'uppercase',
+            marginBottom: 14,
+          }}
+        >
+          <Sparkles size={15} />
+          <span>{coreDesign.badge}</span>
+          <Palette size={15} />
+        </motion.div>
 
-      {/* Responsive open columns with thicker, bolder bars */}
+        <motion.h2
+          initial={{ opacity: 0, scale: 0.92, y: 16 }}
+          animate={{ opacity: 1, scale: 1, y: 0 }}
+          transition={{ duration: 0.6, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
+          className="font-display"
+          style={{
+            fontSize: 'clamp(2.1rem, 5.8vw, 4rem)',
+            fontWeight: 900,
+            lineHeight: 1.03,
+            color: '#f7fffc',
+            maxWidth: 760,
+          }}
+        >
+          Desbloqueamos el{' '}
+          <span
+            style={
+              isSober
+                ? { color: '#66d8c1' }
+                : {
+                    background: 'linear-gradient(95deg, #66d8c1 0%, #f472b6 52%, #fbbf24 100%)',
+                    WebkitBackgroundClip: 'text',
+                    WebkitTextFillColor: 'transparent',
+                  }
+            }
+          >
+            {coreDesign.title}
+          </span>
+        </motion.h2>
+      </div>
+
+      {/* 3 Portraits: Gaby, Dill & Josué */}
       <div
-        className="no-scrollbar"
-        data-interactive="true"
         style={{
           display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))',
-          gap: 'clamp(20px, 3.5vw, 48px)',
-          maxHeight: 'clamp(290px, 60vh, 520px)',
-          overflowY: 'auto',
+          gridTemplateColumns: 'repeat(3, minmax(0, 1fr))',
+          gap: 'clamp(14px, 3vw, 34px)',
+          width: '100%',
+          maxWidth: 740,
+          alignItems: 'center',
         }}
       >
-        {/* Cores Cerrados */}
-        <div>
-          <div
+        {coreDesign.members.map((m, idx) => (
+          <motion.div
+            key={m.id}
+            initial={{ opacity: 0, y: 24, scale: 0.88 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            transition={{ delay: 0.2 + idx * 0.12, duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
             style={{
               display: 'flex',
-              alignItems: 'baseline',
-              gap: 10,
-              marginBottom: 14,
-              paddingBottom: 8,
-              borderBottom: '2px solid rgba(102, 216, 193, 0.35)',
+              flexDirection: 'column',
+              alignItems: 'center',
+              gap: 'clamp(10px, 1.8vh, 16px)',
             }}
           >
-            <span className="font-display" style={{ fontSize: '2.1rem', fontWeight: 900, color: '#66d8c1', lineHeight: 1 }}>
-              <AnimatedCounter value={cores.closedCount} />
-            </span>
-            <span style={{ fontSize: '0.9rem', fontWeight: 700, color: '#66d8c1' }}>
-              Cerrados este año
-            </span>
-          </div>
-
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 13 }}>
-            {cores.closed.map((c, idx) => (
-              <motion.div
-                key={c.id}
-                initial={{ opacity: 0, x: -12 }}
-                animate={{ opacity: 1, x: 0 }}
-                transition={{ delay: 0.12 + idx * 0.06 }}
+            <div
+              style={{
+                width: 'clamp(92px, 20vw, 186px)',
+                height: 'clamp(92px, 20vw, 186px)',
+                borderRadius: '50%',
+                padding: 4,
+                background: isSober
+                  ? m.color
+                  : `linear-gradient(135deg, ${m.color}, #ffffff)`,
+                boxShadow: `0 18px 42px rgba(0,0,0,0.45), 0 0 32px ${m.color}48`,
+              }}
+            >
+              <div
+                style={{
+                  width: '100%',
+                  height: '100%',
+                  borderRadius: '50%',
+                  overflow: 'hidden',
+                  background: '#063b3b',
+                }}
               >
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 8 }}>
-                  <span style={{ fontSize: '0.92rem', fontWeight: 700, color: '#f7fffc' }}>{c.name}</span>
-                  <span style={{ fontSize: '0.76rem', fontWeight: 800, color: '#66d8c1' }}>100%</span>
-                </div>
-                <div style={{ fontSize: '0.76rem', color: 'rgba(247,255,252,0.72)', marginTop: 2 }}>
-                  {c.highlight}
-                </div>
-                <div style={{ marginTop: 6, height: 10, borderRadius: 999, background: 'rgba(255,255,255,0.14)', overflow: 'hidden' }}>
-                  <motion.div
-                    initial={{ width: 0 }}
-                    animate={{ width: '100%' }}
-                    transition={{ duration: 0.85, delay: 0.2 + idx * 0.06 }}
-                    style={{
-                      height: '100%',
-                      borderRadius: 999,
-                      background: isSober ? '#66d8c1' : 'linear-gradient(90deg, #0d6c5c, #66d8c1)',
-                    }}
-                  />
-                </div>
-              </motion.div>
-            ))}
-          </div>
-        </div>
+                <img
+                  src={m.photo}
+                  alt={m.name}
+                  style={{
+                    width: '100%',
+                    height: '100%',
+                    objectFit: 'cover',
+                    display: 'block',
+                  }}
+                />
+              </div>
+            </div>
 
-        {/* Cores Abiertos */}
-        <div>
-          <div
-            style={{
-              display: 'flex',
-              alignItems: 'baseline',
-              gap: 10,
-              marginBottom: 14,
-              paddingBottom: 8,
-              borderBottom: `2px solid ${isSober ? 'rgba(247,255,252,0.3)' : 'rgba(196, 167, 245, 0.35)'}`,
-            }}
-          >
             <span
               className="font-display"
               style={{
-                fontSize: '2.1rem',
+                fontSize: 'clamp(1.05rem, 2.5vw, 1.55rem)',
                 fontWeight: 900,
-                color: isSober ? '#f7fffc' : '#c4a7f5',
-                lineHeight: 1,
+                color: '#f7fffc',
+                letterSpacing: '-0.02em',
               }}
             >
-              <AnimatedCounter value={cores.openCount} />
+              {m.name}
             </span>
-            <span style={{ fontSize: '0.9rem', fontWeight: 700, color: isSober ? '#f7fffc' : '#c4a7f5' }}>
-              Abiertos hacia 2027
-            </span>
-          </div>
-
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-            {cores.open.map((c, idx) => (
-              <motion.div
-                key={c.id}
-                initial={{ opacity: 0, x: 12 }}
-                animate={{ opacity: 1, x: 0 }}
-                transition={{ delay: 0.16 + idx * 0.07 }}
-              >
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 8 }}>
-                  <span style={{ fontSize: '0.92rem', fontWeight: 700, color: '#f7fffc' }}>{c.name}</span>
-                  <span style={{ fontSize: '0.76rem', fontWeight: 800, color: isSober ? '#66d8c1' : '#c4a7f5' }}>
-                    {c.progress}%
-                  </span>
-                </div>
-                <div style={{ fontSize: '0.76rem', color: 'rgba(247,255,252,0.72)', marginTop: 2 }}>
-                  {c.highlight}
-                </div>
-                <div style={{ marginTop: 6, height: 10, borderRadius: 999, background: 'rgba(255,255,255,0.14)', overflow: 'hidden' }}>
-                  <motion.div
-                    initial={{ width: 0 }}
-                    animate={{ width: `${c.progress}%` }}
-                    transition={{ duration: 0.9, delay: 0.25 + idx * 0.07 }}
-                    style={{
-                      height: '100%',
-                      borderRadius: 999,
-                      background: isSober ? '#66d8c1' : 'linear-gradient(90deg, #624683, #c4a7f5)',
-                    }}
-                  />
-                </div>
-              </motion.div>
-            ))}
-          </div>
-        </div>
+          </motion.div>
+        ))}
       </div>
     </div>
   );

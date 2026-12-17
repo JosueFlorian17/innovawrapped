@@ -59,7 +59,7 @@ export const GrantsSlide: React.FC<GrantsSlideProps> = ({
           </span>
           <br />
           <span style={{ color: '#66d8c1' }}>
-            ¡Récord! Y ganamos <AnimatedCounter value={grants.won} />.
+            Y ganamos <AnimatedCounter value={grants.won} />.
           </span>
         </motion.h2>
 

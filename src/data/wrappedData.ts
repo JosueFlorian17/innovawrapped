@@ -128,10 +128,10 @@ export const WRAPPED_DATA = {
     ] as PaperItem[],
   },
   grants: {
-    applied: 24,
-    won: 6,
+    applied: 25,
+    won: 2,
     inReview: 8,
-    successRate: 25.0,
+    successRate: 8.0,
     totalFunding: '$1.85M',
     fundingSublabel: 'USD captados en 2026',
     featuredWon: [
@@ -151,39 +151,26 @@ export const WRAPPED_DATA = {
         status: 'Ganado',
         pillar: 'InnovaLab Campus',
       },
-      {
-        id: 'g3',
-        title: 'IA Diagnóstica Offline para Postas Rurales',
-        funder: 'IDRC Canada',
-        amount: '$310K',
-        status: 'Ganado',
-        pillar: 'IA en Salud',
-      },
-      {
-        id: 'g4',
-        title: 'Vigilancia Genómica de Patógenos Emergentes',
-        funder: 'ProCiencia – CONCYTEC',
-        amount: '$240K',
-        status: 'Ganado',
-        pillar: 'Ciencia de Datos',
-      },
-      {
-        id: 'g5',
-        title: 'Red de Evidencia Territorial para Políticas Locales',
-        funder: 'Grand Challenges',
-        amount: '$140K',
-        status: 'Ganado',
-        pillar: 'Evidencia para el Cambio',
-      },
-      {
-        id: 'g6',
-        title: 'Fondo Semilla Innovación Interdisciplinaria',
-        funder: 'UPCH Investigación',
-        amount: '$60K',
-        status: 'Ganado',
-        pillar: 'Ciencia de Datos',
-      },
     ] as GrantItem[],
+  },
+  coreDesign: {
+    title: 'Core Diseño',
+    badge: 'Nuevo Core Desbloqueado',
+    members: [
+      { id: 'gaby', name: 'Gaby', photo: assetUrl('team/gaby.avif'), color: '#f472b6' },
+      { id: 'dill', name: 'Dill', photo: assetUrl('team/dill.avif'), color: '#38bdf8' },
+      { id: 'josue', name: 'Josué', photo: assetUrl('team/josue.avif'), color: '#fbbf24' },
+    ],
+  },
+  threeGabriels: {
+    badge: 'Logro desbloqueado',
+    headline: 'Tuvimos 3 Gabrieles simultáneamente',
+    // Fotos temporales (Dill, Gabriel y Bryan) — listas para reemplazar por las 3 definitivas
+    photos: [
+      { id: 'g-1', label: 'Gabriel #1', caption: 'Dill (temporal)', photo: assetUrl('team/dill.avif'), color: '#38bdf8' },
+      { id: 'g-2', label: 'Gabriel #2', caption: 'Gabriel', photo: assetUrl('team/gabriel.avif'), color: '#66d8c1' },
+      { id: 'g-3', label: 'Gabriel #3', caption: 'Bryan (temporal)', photo: assetUrl('team/bryan.avif'), color: '#fb923c' },
+    ],
   },
   cores: {
     closedCount: 5,
@@ -292,7 +279,7 @@ export const WRAPPED_DATA = {
         { label: 'Fundación', value: 'Rockefeller' },
         { label: 'Logro', value: 'Fellow' },
       ],
-      accentColor: '#66d8c1',
+      accentColor: '#2dd4bf',
     },
     {
       id: 'lucia',
@@ -311,7 +298,7 @@ export const WRAPPED_DATA = {
         { label: 'Estado', value: 'Elegido' },
         { label: 'Año', value: '2026' },
       ],
-      accentColor: '#c4a7f5',
+      accentColor: '#c084fc',
     },
     {
       id: 'penny',
@@ -330,7 +317,7 @@ export const WRAPPED_DATA = {
         { label: 'Publicación', value: '1ra' },
         { label: 'Equipo', value: 'InnovaLab' },
       ],
-      accentColor: '#c4a7f5',
+      accentColor: '#f472b6',
     },
     {
       id: 'bryan',
@@ -349,7 +336,7 @@ export const WRAPPED_DATA = {
         { label: 'Aprobadas', value: '100%' },
         { label: 'Récord', value: '2026' },
       ],
-      accentColor: '#46f0c8',
+      accentColor: '#fb923c',
     },
     {
       id: 'yoma',
@@ -368,7 +355,7 @@ export const WRAPPED_DATA = {
         { label: 'Posgrado', value: 'Maestría' },
         { label: 'Impulso', value: '100%' },
       ],
-      accentColor: '#66d8c1',
+      accentColor: '#38bdf8',
     },
     {
       id: 'anthony',
@@ -387,7 +374,7 @@ export const WRAPPED_DATA = {
         { label: 'Paper', value: 'HydroBASINS' },
         { label: 'Código', value: 'Open' },
       ],
-      accentColor: '#46f0c8',
+      accentColor: '#4ade80',
     },
     {
       id: 'gaby',
@@ -406,7 +393,7 @@ export const WRAPPED_DATA = {
         { label: 'Área', value: 'CC.SS.' },
         { label: 'Mérito', value: 'Honor' },
       ],
-      accentColor: '#c4a7f5',
+      accentColor: '#facc15',
     },
     {
       id: 'josue',
@@ -425,7 +412,7 @@ export const WRAPPED_DATA = {
         { label: 'Etapa', value: 'Egresado' },
         { label: 'Año', value: '2026' },
       ],
-      accentColor: '#66d8c1',
+      accentColor: '#fb7185',
     },
     {
       id: 'cams',
@@ -444,7 +431,7 @@ export const WRAPPED_DATA = {
         { label: 'Internado', value: 'Listo' },
         { label: 'Esfuerzo', value: '100%' },
       ],
-      accentColor: '#46f0c8',
+      accentColor: '#a3e635',
     },
     {
       id: 'dill',
@@ -463,7 +450,7 @@ export const WRAPPED_DATA = {
         { label: 'Estado', value: 'Sustentada' },
         { label: 'Año', value: '2026' },
       ],
-      accentColor: '#c4a7f5',
+      accentColor: '#818cf8',
     },
     {
       id: 'james',
@@ -482,7 +469,7 @@ export const WRAPPED_DATA = {
         { label: 'Calidad', value: 'QA/QC' },
         { label: 'Impacto', value: 'Clave' },
       ],
-      accentColor: '#66d8c1',
+      accentColor: '#22d3ee',
     },
     {
       id: 'jl',
@@ -501,7 +488,7 @@ export const WRAPPED_DATA = {
         { label: 'Capítulo', value: 'Nuevo' },
         { label: 'Año', value: '2026' },
       ],
-      accentColor: '#c4a7f5',
+      accentColor: '#60a5fa',
     },
     {
       id: 'kao',
@@ -520,7 +507,7 @@ export const WRAPPED_DATA = {
         { label: 'Meta', value: 'Diplomacia' },
         { label: 'Enfoque', value: '100%' },
       ],
-      accentColor: '#46f0c8',
+      accentColor: '#e879f9',
     },
     {
       id: 'oscar',
@@ -539,7 +526,7 @@ export const WRAPPED_DATA = {
         { label: 'Casa', value: 'San Marcos' },
         { label: 'Área', value: 'Ciencia Pol.' },
       ],
-      accentColor: '#66d8c1',
+      accentColor: '#fbbf24',
     },
     {
       id: 'yando',
@@ -558,7 +545,7 @@ export const WRAPPED_DATA = {
         { label: 'Guardias', value: 'Superadas' },
         { label: 'Año', value: '2026' },
       ],
-      accentColor: '#46f0c8',
+      accentColor: '#34d399',
     },
     {
       id: 'humberto',
@@ -577,7 +564,7 @@ export const WRAPPED_DATA = {
         { label: 'Equipo', value: 'InnovaLab' },
         { label: 'Energía', value: '100%' },
       ],
-      accentColor: '#66d8c1',
+      accentColor: '#f87171',
     },
     {
       id: 'nuek',
@@ -596,7 +583,7 @@ export const WRAPPED_DATA = {
         { label: 'Etapa', value: 'Inicio' },
         { label: 'Rigor', value: '100%' },
       ],
-      accentColor: '#c4a7f5',
+      accentColor: '#a78bfa',
     },
     {
       id: 'luchito',
@@ -615,7 +602,7 @@ export const WRAPPED_DATA = {
         { label: 'Nivel', value: 'Candidato' },
         { label: 'Grado', value: 'PhD' },
       ],
-      accentColor: '#c4a7f5',
+      accentColor: '#f59e0b',
     },
   ] as TeamMember[],
 };

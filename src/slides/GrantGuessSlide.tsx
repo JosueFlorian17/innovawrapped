@@ -9,7 +9,7 @@ interface GrantGuessSlideProps {
   isSober?: boolean;
 }
 
-const GUESS_CHOICES = [15, 25, 40, 55];
+const GUESS_CHOICES = [8, 15, 25, 40];
 
 export const GrantGuessSlide: React.FC<GrantGuessSlideProps> = ({
   grantVotes,

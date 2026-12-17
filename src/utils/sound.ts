@@ -1,90 +1,53 @@
-// Synthesized Web Audio soundscape & transition chimes (zero external audio files needed)
+import { assetUrl } from './asset';
 
 class InnovaAudio {
-  private ctx: AudioContext | null = null;
-  private padInterval: number | null = null;
-  public enabled = false;
+  private bgAudio: HTMLAudioElement | null = null;
+  public enabled = true;
 
-  private getContext(): AudioContext | null {
-    if (!this.enabled || typeof window === 'undefined') return null;
-    if (!this.ctx) {
-      const AudioCtx =
-        window.AudioContext ||
-        (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
-      if (AudioCtx) {
-        this.ctx = new AudioCtx();
-      }
+  private ensureAudio(): HTMLAudioElement | null {
+    if (typeof window === 'undefined') return null;
+    if (!this.bgAudio) {
+      const audio = new Audio(assetUrl('audio/bg-music.mp3'));
+      audio.loop = true;
+      audio.preload = 'auto';
+      audio.volume = 0.6;
+      this.bgAudio = audio;
     }
-    if (this.ctx && this.ctx.state === 'suspended') {
-      this.ctx.resume().catch(() => {});
-    }
-    return this.ctx;
+    return this.bgAudio;
   }
 
-  public startAmbient(isPausedRef: { current: boolean }) {
-    this.stopAmbient();
-    const chordFreqs = [130.81, 196.0, 246.94, 293.66]; // C3, G3, B3, D4
-    let step = 0;
+  public async startMusic(): Promise<boolean> {
+    if (!this.enabled) return false;
+    const audio = this.ensureAudio();
+    if (!audio) return false;
+    audio.loop = true;
+    if (!audio.paused) return true;
+    try {
+      await audio.play();
+      return true;
+    } catch {
+      return false;
+    }
+  }
 
-    this.padInterval = window.setInterval(() => {
-      if (!this.enabled || isPausedRef.current) return;
-      const ctx = this.getContext();
-      if (!ctx) return;
-      try {
-        const f = chordFreqs[step % chordFreqs.length];
-        step++;
-        const now = ctx.currentTime;
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.type = 'triangle';
-        osc.frequency.setValueAtTime(f, now);
+  public stopMusic() {
+    if (this.bgAudio) {
+      this.bgAudio.pause();
+    }
+  }
 
-        gain.gain.setValueAtTime(0.001, now);
-        gain.gain.exponentialRampToValueAtTime(0.025, now + 0.4);
-        gain.gain.exponentialRampToValueAtTime(0.0001, now + 2.2);
-
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-        osc.start(now);
-        osc.stop(now + 2.3);
-      } catch {
-        // Ignore
-      }
-    }, 2400);
+  public startAmbient(_isPausedRef?: { current: boolean }) {
+    void this.startMusic();
   }
 
   public stopAmbient() {
-    if (this.padInterval !== null) {
-      clearInterval(this.padInterval);
-      this.padInterval = null;
-    }
+    this.stopMusic();
   }
 
-  public playTransition(slideIndex: number) {
-    const ctx = this.getContext();
-    if (!ctx) return;
-
-    try {
-      const now = ctx.currentTime;
-      const notes = [261.63, 329.63, 392.0, 493.88, 523.25, 659.25];
-      const freq = notes[slideIndex % notes.length];
-
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      osc.type = 'sine';
-      osc.frequency.setValueAtTime(freq, now);
-      osc.frequency.exponentialRampToValueAtTime(freq * 1.015, now + 0.55);
-
-      gain.gain.setValueAtTime(0.001, now);
-      gain.gain.exponentialRampToValueAtTime(0.055, now + 0.06);
-      gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.85);
-
-      osc.connect(gain);
-      gain.connect(ctx.destination);
-      osc.start(now);
-      osc.stop(now + 0.9);
-    } catch {
-      // Ignore
+  public playTransition(_slideIndex: number) {
+    // Keep background instrumental track clean without overlapping synth tones
+    if (this.enabled) {
+      void this.startMusic();
     }
   }
 }

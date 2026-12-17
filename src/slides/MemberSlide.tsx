@@ -10,6 +10,7 @@ interface MemberSlideProps {
   allMembers: TeamMember[];
   onSelectMember: (memberIdx: number) => void;
   isSober?: boolean;
+  isMaster?: boolean;
 }
 
 type IntroKind = 'plane' | 'rings' | 'grad' | 'book' | 'wave';
@@ -22,7 +23,55 @@ function getIntroKind(member: TeamMember): IntroKind {
   return 'book';
 }
 
-const IntroEmblem: React.FC<{ kind: IntroKind; color: string }> = ({ kind, color }) => {
+const RING_THEMES: Record<
+  string,
+  {
+    leftStops: [string, string, string];
+    rightStops: [string, string, string];
+    gemFill: string;
+    gemStroke: string;
+    sparkle: string;
+    backdropLeft: string;
+    backdropRight: string;
+  }
+> = {
+  penny: {
+    leftStops: ['#ffe4ec', '#f472b6', '#be185d'],
+    rightStops: ['#fff7d6', '#fbbf24', '#b45309'],
+    gemFill: '#fff1f7',
+    gemStroke: '#f472b6',
+    sparkle: '#fde68a',
+    backdropLeft: '#f472b6',
+    backdropRight: '#fbbf24',
+  },
+  jl: {
+    leftStops: ['#e0f2fe', '#60a5fa', '#1d4ed8'],
+    rightStops: ['#ecfdf5', '#34d399', '#047857'],
+    gemFill: '#eff6ff',
+    gemStroke: '#60a5fa',
+    sparkle: '#bae6fd',
+    backdropLeft: '#60a5fa',
+    backdropRight: '#34d399',
+  },
+};
+
+const IntroEmblem: React.FC<{ kind: IntroKind; color: string; memberId: string }> = ({
+  kind,
+  color,
+  memberId,
+}) => {
+  const ringTheme = RING_THEMES[memberId] ?? {
+    leftStops: ['#fff7d6', '#f5c96b', '#b88428'] as [string, string, string],
+    rightStops: ['#ffffff', color, '#0d6c5c'] as [string, string, string],
+    gemFill: '#e6fffb',
+    gemStroke: color,
+    sparkle: '#fff7d6',
+    backdropLeft: color,
+    backdropRight: '#f5c96b',
+  };
+  const leftGradId = `ringBandLeft-${memberId}`;
+  const rightGradId = `ringBandRight-${memberId}`;
+
   return (
     <motion.div
       initial={{ opacity: 0, scale: 0.6 }}
@@ -72,15 +121,15 @@ const IntroEmblem: React.FC<{ kind: IntroKind; color: string }> = ({ kind, color
       {kind === 'rings' && (
         <svg viewBox="0 0 200 140" width="180" height="126" style={{ overflow: 'visible' }}>
           <defs>
-            <linearGradient id="ringBandLeft" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stopColor="#fff7d6" />
-              <stop offset="45%" stopColor="#f5c96b" />
-              <stop offset="100%" stopColor="#b88428" />
+            <linearGradient id={leftGradId} x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stopColor={ringTheme.leftStops[0]} />
+              <stop offset="45%" stopColor={ringTheme.leftStops[1]} />
+              <stop offset="100%" stopColor={ringTheme.leftStops[2]} />
             </linearGradient>
-            <linearGradient id="ringBandRight" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stopColor="#ffffff" />
-              <stop offset="50%" stopColor="#66d8c1" />
-              <stop offset="100%" stopColor="#1b8a76" />
+            <linearGradient id={rightGradId} x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stopColor={ringTheme.rightStops[0]} />
+              <stop offset="50%" stopColor={ringTheme.rightStops[1]} />
+              <stop offset="100%" stopColor={ringTheme.rightStops[2]} />
             </linearGradient>
           </defs>
 
@@ -90,7 +139,7 @@ const IntroEmblem: React.FC<{ kind: IntroKind; color: string }> = ({ kind, color
             animate={{ x: 0, opacity: 1 }}
             transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
           >
-            <circle cx="80" cy="80" r="34" fill="none" stroke="url(#ringBandLeft)" strokeWidth="8" />
+            <circle cx="80" cy="80" r="34" fill="none" stroke={`url(#${leftGradId})`} strokeWidth="8" />
             <circle cx="80" cy="80" r="34" fill="none" stroke="rgba(255,255,255,0.45)" strokeWidth="1.5" />
           </motion.g>
 
@@ -100,7 +149,7 @@ const IntroEmblem: React.FC<{ kind: IntroKind; color: string }> = ({ kind, color
             animate={{ x: 0, opacity: 1 }}
             transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
           >
-            <circle cx="120" cy="80" r="34" fill="none" stroke="url(#ringBandRight)" strokeWidth="8" />
+            <circle cx="120" cy="80" r="34" fill="none" stroke={`url(#${rightGradId})`} strokeWidth="8" />
             <circle cx="120" cy="80" r="34" fill="none" stroke="rgba(255,255,255,0.5)" strokeWidth="1.5" />
             {/* Faceted Diamond */}
             <motion.g
@@ -109,9 +158,14 @@ const IntroEmblem: React.FC<{ kind: IntroKind; color: string }> = ({ kind, color
               transition={{ delay: 0.3, duration: 0.45 }}
               style={{ originX: '120px', originY: '36px' }}
             >
-              <polygon points="108,34 114,26 126,26 132,34 120,46" fill="#e6fffb" stroke="#66d8c1" strokeWidth="1.5" />
-              <polyline points="108,34 132,34" stroke="#66d8c1" strokeWidth="1.2" fill="none" />
-              <polyline points="114,26 120,34 126,26" stroke="#66d8c1" strokeWidth="1.1" fill="none" />
+              <polygon
+                points="108,34 114,26 126,26 132,34 120,46"
+                fill={ringTheme.gemFill}
+                stroke={ringTheme.gemStroke}
+                strokeWidth="1.5"
+              />
+              <polyline points="108,34 132,34" stroke={ringTheme.gemStroke} strokeWidth="1.2" fill="none" />
+              <polyline points="114,26 120,34 126,26" stroke={ringTheme.gemStroke} strokeWidth="1.1" fill="none" />
             </motion.g>
           </motion.g>
 
@@ -127,7 +181,7 @@ const IntroEmblem: React.FC<{ kind: IntroKind; color: string }> = ({ kind, color
               y1={ray.y1}
               x2={ray.x2}
               y2={ray.y2}
-              stroke="#fff7d6"
+              stroke={ringTheme.sparkle}
               strokeWidth="2.5"
               strokeLinecap="round"
               initial={{ opacity: 0 }}
@@ -236,8 +290,13 @@ const MemberBackdropMotif: React.FC<{
   isSober: boolean;
   accent: string;
 }> = ({ motif, memberId, isSober, accent }) => {
-  const primary = isSober ? '#0d6c5c' : accent;
-  const secondary = isSober ? '#66d8c1' : '#c4a7f5';
+  const loveTheme = RING_THEMES[memberId];
+  const primary = loveTheme ? loveTheme.backdropLeft : accent;
+  const secondary = loveTheme
+    ? loveTheme.backdropRight
+    : isSober
+    ? '#66d8c1'
+    : '#c4a7f5';
 
   // Flying airplane background for international travelers (Gabriel -> Italy, Yoma -> International Congress)
   if (memberId === 'gabriel' || memberId === 'yoma') {
@@ -573,6 +632,7 @@ export const MemberSlide: React.FC<MemberSlideProps> = ({
   allMembers,
   onSelectMember,
   isSober = false,
+  isMaster = true,
 }) => {
   const [showIntro, setShowIntro] = useState(true);
   const accentText = isSober ? '#66d8c1' : member.accentColor;
@@ -608,7 +668,7 @@ export const MemberSlide: React.FC<MemberSlideProps> = ({
 
       <AnimatePresence mode="wait">
         {showIntro ? (
-          <IntroEmblem key={`intro-${member.id}`} kind={introKind} color={accentText} />
+          <IntroEmblem key={`intro-${member.id}`} kind={introKind} color={member.accentColor} memberId={member.id} />
         ) : (
           <motion.div
             key={`content-${member.id}`}
@@ -753,17 +813,17 @@ export const MemberSlide: React.FC<MemberSlideProps> = ({
                     key={m.id}
                     onClick={(e) => {
                       e.stopPropagation();
-                      onSelectMember(mIdx);
+                      if (isMaster) onSelectMember(mIdx);
                     }}
                     title={m.name}
                     style={{
-                      cursor: 'pointer',
+                      cursor: isMaster ? 'pointer' : 'default',
                       padding: 0,
                       width: active ? 28 : 20,
                       height: active ? 28 : 20,
                       borderRadius: '50%',
                       overflow: 'hidden',
-                      border: active ? `2px solid ${accentText}` : '1px solid rgba(255,255,255,0.35)',
+                      border: active ? `2.5px solid ${m.accentColor}` : `1.5px solid ${m.accentColor}88`,
                       opacity: active ? 1 : 0.5,
                       transition: 'all 0.2s ease',
                       background: '#063b3b',
