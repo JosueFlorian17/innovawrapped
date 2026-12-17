@@ -185,16 +185,16 @@ export const GrantsSlide: React.FC<GrantsSlideProps> = ({
         <div
           className="font-display"
           style={{
-            fontSize: 'clamp(2rem, 4.2vw, 2.9rem)',
+            fontSize: 'clamp(1.6rem, 3.4vw, 2.3rem)',
             fontWeight: 900,
             color: '#f7fffc',
-            lineHeight: 1,
+            lineHeight: 1.05,
           }}
         >
-          {grants.totalFunding}
+          {grants.won} proyectos nuevos
         </div>
         <p style={{ fontSize: '0.9rem', color: 'rgba(247,255,252,0.78)', marginTop: 6 }}>
-          en financiamiento competitivo · {grants.inReview} en evaluación
+          {grants.featuredWon.map((g) => g.funder).join(' · ')}
         </p>
       </motion.div>
     </div>
