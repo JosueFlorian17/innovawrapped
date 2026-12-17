@@ -41,10 +41,10 @@ const PILLAR_RACE_STAGES = [
 ];
 
 const QUARTER_BARS = [
-  { label: 'Q1 (Ene–Mar)', papers: 3, models: 4, pct: 38 },
-  { label: 'Q2 (Abr–Jun)', papers: 4, models: 6, pct: 56 },
-  { label: 'Q3 (Jul–Sep)', papers: 5, models: 9, pct: 76 },
-  { label: 'Q4 (Oct–Dic)', papers: 6, models: 14, pct: 100 },
+  { label: 'Q1 (Ene–Mar)', papers: 3, models: 4, pct: 55 },
+  { label: 'Q2 (Abr–Jun)', papers: 3, models: 6, pct: 62 },
+  { label: 'Q3 (Jul–Sep)', papers: 2, models: 8, pct: 46 },
+  { label: 'Q4 (Oct–Dic)', papers: 5, models: 14, pct: 100 },
 ];
 
 export const RaceSlide: React.FC<RaceSlideProps> = ({ mode, isSober = false }) => {

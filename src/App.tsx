@@ -155,12 +155,9 @@ export function App() {
       { id: 'race-quarters', variant: 'papers' },
       { id: 'impact', variant: 'impact' },
       { id: 'abroad', variant: 'impact' },
-      { id: 'fun-field', variant: 'impact' },
       { id: 'grant-guess', variant: 'teaser' },
       { id: 'grants', variant: 'grants' },
-      { id: 'race-pillars', variant: 'cores' },
       { id: 'cores', variant: 'cores' },
-      { id: 'fun-speed', variant: 'papers' },
       { id: 'personality', variant: 'personality' },
       { id: 'tools-vote', variant: 'intro' },
       { id: 'amish-family', variant: 'team' },
@@ -1109,8 +1106,6 @@ export function App() {
         return <ImpactSlide isSober={isSober} />;
       case 'abroad':
         return <AbroadSlide isSober={isSober} />;
-      case 'fun-field':
-        return <FunSlide variant="field" isSober={isSober} />;
       case 'grant-guess':
         return (
           <GrantGuessSlide
@@ -1123,12 +1118,8 @@ export function App() {
         );
       case 'grants':
         return <GrantsSlide isSober={isSober} grantVotes={grantVotes} />;
-      case 'race-pillars':
-        return <RaceSlide mode="pillars" isSober={isSober} />;
       case 'cores':
         return <CoresSlide isSober={isSober} />;
-      case 'fun-speed':
-        return <FunSlide variant="speed" isSober={isSober} />;
       case 'personality':
         return <PersonalitySlide isSober={isSober} />;
       case 'tools-vote':

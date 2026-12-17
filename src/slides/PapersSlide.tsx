@@ -12,7 +12,7 @@ export const PapersSlide: React.FC<PapersSlideProps> = ({ isSober = false }) => 
 
   return (
     <div className="wrapped-split">
-      {/* Left: Pure bold Spotify Wrapped headline & metric */}
+      {/* Left: Pure bold Spotify Wrapped headline & general metric */}
       <div>
         <motion.p
           initial={{ opacity: 0, y: 14 }}
@@ -56,42 +56,33 @@ export const PapersSlide: React.FC<PapersSlideProps> = ({ isSober = false }) => 
             color: '#f7fffc',
           }}
         >
-          papers publicados.
+          papers publicados en {WRAPPED_DATA.year}.
         </motion.h2>
 
-        <motion.div
+        <motion.p
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ delay: 0.36 }}
           style={{
-            marginTop: 14,
-            display: 'flex',
-            flexWrap: 'wrap',
-            gap: '8px 20px',
-            fontSize: 'clamp(0.84rem, 1.6vw, 0.98rem)',
-            color: 'rgba(247, 255, 252, 0.8)',
-            fontWeight: 600,
+            marginTop: 12,
+            fontSize: 'clamp(0.84rem, 1.5vw, 0.96rem)',
+            color: 'rgba(247, 255, 252, 0.78)',
+            lineHeight: 1.5,
+            maxWidth: 420,
           }}
         >
-          <span>
-            <strong style={{ color: '#66d8c1' }}>{papers.q1Count}</strong> en revistas Q1
-          </span>
-          <span>
-            <strong style={{ color: isSober ? '#66d8c1' : '#c4a7f5' }}>{papers.citations}+</strong> citas
-          </span>
-          <span>
-            <strong style={{ color: '#66d8c1' }}>{papers.coauthors}</strong> coautores
-          </span>
-        </motion.div>
+          Ciencia publicada en revistas internacionales y herramientas abiertas desde InnovaLab hacia el mundo.
+        </motion.p>
       </div>
 
-      {/* Right: Clean open editorial list */}
+      {/* Right: Real 2026 English paper titles */}
       <div
         className="no-scrollbar"
         data-interactive="true"
         style={{
-          maxHeight: 'clamp(240px, 46vh, 460px)',
+          maxHeight: 'clamp(220px, 48vh, 460px)',
           overflowY: 'auto',
+          paddingRight: 4,
         }}
       >
         {papers.featured.map((paper, idx) => (
@@ -99,9 +90,9 @@ export const PapersSlide: React.FC<PapersSlideProps> = ({ isSober = false }) => 
             key={paper.id}
             initial={{ opacity: 0, x: 18 }}
             animate={{ opacity: 1, x: 0 }}
-            transition={{ delay: 0.25 + idx * 0.09, duration: 0.45 }}
+            transition={{ delay: 0.2 + Math.min(idx, 6) * 0.06, duration: 0.4 }}
             style={{
-              padding: 'clamp(8px, 1.4vh, 13px) 0',
+              padding: 'clamp(7px, 1.2vh, 11px) 0',
               borderBottom:
                 idx < papers.featured.length - 1
                   ? '1px solid rgba(255, 255, 255, 0.16)'
@@ -110,9 +101,9 @@ export const PapersSlide: React.FC<PapersSlideProps> = ({ isSober = false }) => 
           >
             <div
               style={{
-                fontSize: 'clamp(0.82rem, 1.5vw, 0.96rem)',
+                fontSize: 'clamp(0.8rem, 1.45vw, 0.92rem)',
                 fontWeight: 700,
-                lineHeight: 1.35,
+                lineHeight: 1.32,
                 color: '#f7fffc',
               }}
             >
@@ -120,18 +111,18 @@ export const PapersSlide: React.FC<PapersSlideProps> = ({ isSober = false }) => 
             </div>
             <div
               style={{
-                marginTop: 4,
+                marginTop: 3,
                 display: 'flex',
                 flexWrap: 'wrap',
-                gap: '4px 12px',
-                fontSize: 'clamp(0.72rem, 1.3vw, 0.8rem)',
+                gap: '4px 10px',
+                fontSize: 'clamp(0.7rem, 1.25vw, 0.78rem)',
                 color: '#66d8c1',
                 fontWeight: 600,
               }}
             >
               <span>{paper.journal}</span>
-              <span style={{ color: isSober ? 'rgba(247,255,252,0.75)' : '#c4a7f5' }}>
-                {paper.quartile} · {paper.citations} citas
+              <span style={{ color: isSober ? 'rgba(247,255,252,0.72)' : '#c4a7f5' }}>
+                {paper.month}
               </span>
             </div>
           </motion.div>

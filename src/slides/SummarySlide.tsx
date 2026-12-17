@@ -147,15 +147,15 @@ export const SummarySlide: React.FC<SummarySlideProps> = ({
       ctx.fillText('Top Hitos 2026', 420, listY);
 
       const leftList = [
-        '1. Wellcome Trust',
-        '2. NIH / Fogarty D43',
-        '3. IDRC Canada',
-        '4. Análisis Espacial',
+        '1. Gates Foundation',
+        '2. Stanford University',
+        '3. Análisis Espacial',
+        '4. Ciencia de Datos',
         '5. IA en Salud',
       ];
       const rightList = [
-        `1. ${WRAPPED_DATA.papers.total} Papers (${WRAPPED_DATA.papers.q1Count} Q1)`,
-        `2. ${WRAPPED_DATA.papers.citations}+ Citas`,
+        `1. ${WRAPPED_DATA.papers.total} Papers Publicados`,
+        `2. 30 Catedrales · 300 L`,
         `3. ${WRAPPED_DATA.impact.genomes} Genomas`,
         `4. ${WRAPPED_DATA.impact.campusGraduates} Campus`,
         `5. Core Diseño Desbloqueado`,
@@ -356,10 +356,10 @@ export const SummarySlide: React.FC<SummarySlideProps> = ({
                 Top Grants & Líneas
               </div>
               <ol style={{ listStyle: 'none', display: 'flex', flexDirection: 'column', gap: 2, fontWeight: 700 }}>
-                <li>1. Wellcome Trust</li>
-                <li>2. NIH / Fogarty D43</li>
-                <li>3. IDRC Canada</li>
-                <li>4. Análisis Espacial</li>
+                <li>1. Gates Foundation</li>
+                <li>2. Stanford University</li>
+                <li>3. Análisis Espacial</li>
+                <li>4. Ciencia de Datos</li>
                 <li>5. IA en Salud</li>
               </ol>
             </div>
@@ -369,8 +369,8 @@ export const SummarySlide: React.FC<SummarySlideProps> = ({
                 Top Hitos 2026
               </div>
               <ol style={{ listStyle: 'none', display: 'flex', flexDirection: 'column', gap: 2, fontWeight: 700 }}>
-                <li>1. {WRAPPED_DATA.papers.total} Papers ({WRAPPED_DATA.papers.q1Count} Q1)</li>
-                <li>2. {WRAPPED_DATA.papers.citations}+ Citas</li>
+                <li>1. {WRAPPED_DATA.papers.total} Papers Publicados</li>
+                <li>2. 30 Catedrales · 300 L</li>
                 <li>3. {WRAPPED_DATA.impact.genomes} Genomas</li>
                 <li>4. {WRAPPED_DATA.impact.campusGraduates} Campus</li>
                 <li>5. Core Diseño Desbloqueado</li>

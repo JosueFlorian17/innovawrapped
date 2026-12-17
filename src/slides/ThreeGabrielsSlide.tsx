@@ -127,16 +127,28 @@ export const ThreeGabrielsSlide: React.FC<ThreeGabrielsSlideProps> = ({ isSober 
               />
             </div>
 
-            <div
-              className="font-display"
-              style={{
-                fontSize: 'clamp(0.88rem, 1.9vw, 1.15rem)',
-                fontWeight: 800,
-                color: item.color,
-                paddingBottom: 2,
-              }}
-            >
-              {item.label}
+            <div style={{ paddingBottom: 2 }}>
+              <div
+                className="font-display"
+                style={{
+                  fontSize: 'clamp(0.86rem, 1.9vw, 1.12rem)',
+                  fontWeight: 900,
+                  color: item.color,
+                  lineHeight: 1.1,
+                }}
+              >
+                {item.label}
+              </div>
+              <div
+                style={{
+                  fontSize: 'clamp(0.72rem, 1.4vw, 0.88rem)',
+                  fontWeight: 700,
+                  color: '#f7fffc',
+                  marginTop: 2,
+                }}
+              >
+                {item.caption}
+              </div>
             </div>
           </motion.div>
         ))}

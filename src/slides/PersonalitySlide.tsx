@@ -8,7 +8,7 @@ interface PersonalitySlideProps {
 }
 
 export const PersonalitySlide: React.FC<PersonalitySlideProps> = ({ isSober = false }) => {
-  const { personality, impact } = WRAPPED_DATA;
+  const { personality, grants } = WRAPPED_DATA;
 
   const backCard1 = isSober ? '#0d6c5c' : '#624683';
   const backCard2 = isSober ? '#66d8c1' : '#27ba97';
@@ -130,14 +130,14 @@ export const PersonalitySlide: React.FC<PersonalitySlideProps> = ({ isSober = fa
         </div>
       </div>
 
-      {/* Right: InnovaLab Campus & Formación highlight */}
+      {/* Right: Grants Hunting & Submission DNA highlight */}
       <motion.div
         initial={{ opacity: 0, x: 18 }}
         animate={{ opacity: 1, x: 0 }}
         transition={{ delay: 0.26, duration: 0.55 }}
       >
         <p style={{ fontSize: 'clamp(0.9rem, 1.8vw, 1.12rem)', fontWeight: 700, color: '#66d8c1' }}>
-          Y compartimos ese conocimiento en InnovaLab Campus.
+          Si algo definió nuestro ritmo este año...
         </p>
 
         <div
@@ -150,7 +150,7 @@ export const PersonalitySlide: React.FC<PersonalitySlideProps> = ({ isSober = fa
             marginTop: 10,
           }}
         >
-          <AnimatedCounter value={impact.campusGraduates} />
+          <AnimatedCounter value={grants.applied} />
         </div>
 
         <h3
@@ -162,11 +162,11 @@ export const PersonalitySlide: React.FC<PersonalitySlideProps> = ({ isSober = fa
             marginTop: 4,
           }}
         >
-          investigadores graduados
+          grants buscados y enviados
         </h3>
 
-        <p style={{ marginTop: 12, fontSize: '0.92rem', color: 'rgba(247,255,252,0.78)', lineHeight: 1.5, maxWidth: 420 }}>
-          {impact.workshops} talleres y sesiones prácticas formando la próxima generación en ciencia de datos e IA en salud.
+        <p style={{ marginTop: 12, fontSize: '0.92rem', color: 'rgba(247,255,252,0.8)', lineHeight: 1.5, maxWidth: 420 }}>
+          Entre convocatorias, presupuestos, cartas de apoyo y envíos contra reloj: buscar financiamiento y postular sin miedo ya es parte de nuestro ADN.
         </p>
       </motion.div>
     </div>

@@ -4,10 +4,7 @@ export interface PaperItem {
   id: string;
   title: string;
   journal: string;
-  quartile: 'Q1' | 'Q2';
-  pillar: 'Análisis Espacial' | 'Evidencia para el Cambio' | 'Ciencia de Datos' | 'IA en Salud';
   month: string;
-  citations: number;
 }
 
 export interface GrantItem {
@@ -75,55 +72,89 @@ export const WRAPPED_DATA = {
     workshops: 18,
   },
   personality: {
-    title: 'El Explorador Territorial',
-    code: 'AECI',
+    title: 'Cazadores de Grants',
+    code: 'GRANT · LAB',
     description:
-      'Conviertes mapas amazónicos, modelos predictivos y vigilancia genómica en decisiones reales de salud pública.',
-    traits: ['Análisis Espacial', 'Evidencia', 'Ciencia de Datos', 'IA en Salud'],
+      'Nuestro ADN 2026: rastrear convocatorias globales, armar propuestas hasta medianoche y enviar grants sin rendirse.',
+    traits: ['Búsqueda de Grants', 'Propuestas', 'Persistencia', 'Deadlines'],
   },
   papers: {
-    total: 18,
-    q1Count: 14,
-    q2Count: 4,
+    total: 13,
     coauthors: 46,
     citations: 312,
-    topJournal: 'The Lancet Regional Health',
+    topJournal: 'Nature Communications',
     featured: [
       {
         id: 'p1',
-        title: 'Dinámica espacial y vulnerabilidad climática de arbovirosis en la Amazonía peruana',
-        journal: 'The Lancet Regional Health – Americas',
-        quartile: 'Q1',
-        pillar: 'Análisis Espacial',
-        month: 'Marzo',
-        citations: 64,
+        title: 'The mysterious presence of drones: a reflexive approach to the use of digital visual methods in environmental research',
+        journal: 'Tapuya: Latin American Science, Technology and Society',
+        month: 'Dic 2026',
       },
       {
         id: 'p2',
-        title: 'Deep learning multimodal para alerta temprana de brotes de dengue con anomalías climáticas',
-        journal: 'PLOS Computational Biology',
-        quartile: 'Q1',
-        pillar: 'IA en Salud',
-        month: 'Junio',
-        citations: 52,
+        title: 'Comparing watershed-based spatial units and administrative boundaries for malaria prediction in the Peruvian Amazon',
+        journal: 'PLOS Global Public Health',
+        month: 'Nov 2026',
       },
       {
         id: 'p3',
-        title: 'Vigilancia genómica y monitoreo ambiental en corredores andino-amazónicos',
-        journal: 'Nature Communications',
-        quartile: 'Q1',
-        pillar: 'Ciencia de Datos',
-        month: 'Septiembre',
-        citations: 81,
+        title: 'A low-cost environmental monitoring framework for climate-sensitive disease surveillance in the Peruvian Amazon',
+        journal: 'Scientific Reports',
+        month: 'Oct 2026',
       },
       {
         id: 'p4',
-        title: 'Evidencia territorial equitativa para fortalecer la atención primaria en Loreto',
-        journal: 'BMJ Global Health',
-        quartile: 'Q1',
-        pillar: 'Evidencia para el Cambio',
-        month: 'Noviembre',
-        citations: 39,
+        title: 'land4health: Remote Sensing Metrics for Spatial Health Analysis',
+        journal: 'CRAN R Package',
+        month: 'Oct 2026',
+      },
+      {
+        id: 'p5',
+        title: 'Assessing progress towards the elimination of mother-to-child transmission of syphilis in Peru: A national retrospective analysis',
+        journal: 'PLOS Global Public Health',
+        month: 'Ago 2026',
+      },
+      {
+        id: 'p6',
+        title: 'Associations between weather and Plasmodium vivax malaria in an Amazonian elimination setting: a distributed lag analysis from 2017 to 2024',
+        journal: 'Malaria Journal',
+        month: 'Jun 2026',
+      },
+      {
+        id: 'p7',
+        title: 'Association of mortality and combined oxidative capacity of ozone and nitrogen dioxide',
+        journal: 'Nature Sustainability',
+        month: 'Jun 2026',
+      },
+      {
+        id: 'p8',
+        title: 'Investigating antibody cross-reactivity and transmission dynamics of alphaviruses and flaviviruses using a multiplex serological assay',
+        journal: 'Nature Communications',
+        month: 'Abr 2026',
+      },
+      {
+        id: 'p9',
+        title: 'Ethical considerations related to drone use for environment and health research: a scoping review',
+        journal: 'Royal Society Open Science',
+        month: 'Feb 2026',
+      },
+      {
+        id: 'p10',
+        title: 'Drone-based geospatial prediction modeling identifies Fasciola hepatica infection risk in the Cusco Highlands of Peru',
+        journal: 'Infectious Diseases of Poverty',
+        month: 'Feb 2026',
+      },
+      {
+        id: 'p11',
+        title: 'Genomic epidemiology of SARS-CoV-2 in Peru from 2020 to 2024',
+        journal: 'Communications Medicine',
+        month: 'Ene 2026',
+      },
+      {
+        id: 'p12',
+        title: 'Data Resource Profile: Climate and Enteric Diseases Research Project (ClimED)',
+        journal: 'International Journal of Epidemiology',
+        month: 'Ene 2026',
       },
     ] as PaperItem[],
   },
@@ -138,18 +169,18 @@ export const WRAPPED_DATA = {
       {
         id: 'g1',
         title: 'Climate-Resilient Health Observatory in Amazonia',
-        funder: 'Wellcome Trust',
-        amount: '$680K',
+        funder: 'Gates Foundation',
+        amount: '',
         status: 'Ganado',
         pillar: 'Análisis Espacial',
       },
       {
         id: 'g2',
-        title: 'Training Program in Data Science for Global Health',
-        funder: 'NIH / Fogarty D43',
-        amount: '$420K',
+        title: 'Collaborative Global Health Data Science Initiative',
+        funder: 'Stanford University',
+        amount: '',
         status: 'Ganado',
-        pillar: 'InnovaLab Campus',
+        pillar: 'IA en Salud',
       },
     ] as GrantItem[],
   },
@@ -165,11 +196,11 @@ export const WRAPPED_DATA = {
   threeGabriels: {
     badge: 'Logro desbloqueado',
     headline: 'Tuvimos 3 Gabrieles simultáneamente',
-    // Fotos temporales (Dill, Gabriel y Bryan) — listas para reemplazar por las 3 definitivas
+    // Fotos temporales: Gabriel 1 (Gabriel), Gabriel 2 (Bryan), Gabriel 3 (Dillman)
     photos: [
-      { id: 'g-1', label: 'Gabriel #1', caption: 'Dill (temporal)', photo: assetUrl('team/dill.avif'), color: '#38bdf8' },
-      { id: 'g-2', label: 'Gabriel #2', caption: 'Gabriel', photo: assetUrl('team/gabriel.avif'), color: '#66d8c1' },
-      { id: 'g-3', label: 'Gabriel #3', caption: 'Bryan (temporal)', photo: assetUrl('team/bryan.avif'), color: '#fb923c' },
+      { id: 'g-1', label: 'Gabriel 1', caption: 'Gabriel', photo: assetUrl('team/gabriel.avif'), color: '#2dd4bf' },
+      { id: 'g-2', label: 'Gabriel 2', caption: 'Bryan', photo: assetUrl('team/bryan.avif'), color: '#fb923c' },
+      { id: 'g-3', label: 'Gabriel 3', caption: 'Dillman', photo: assetUrl('team/dill.avif'), color: '#818cf8' },
     ],
   },
   cores: {
@@ -324,17 +355,17 @@ export const WRAPPED_DATA = {
       name: 'Bryan',
       role: 'Investigador InnovaLab',
       photo: assetUrl('team/bryan.avif'),
-      badge: 'Doble Sustentación',
+      badge: 'Libre de 2 Tesis',
       motif: 'thesis',
-      topMetricLabel: 'Tesis sustentadas en 2026',
+      topMetricLabel: 'Misión cumplida en 2026',
       topMetricValue: '2 Tesis',
-      headlineAchievement: 'SUSTENTÓ SUS DOS TESIS EN UN SOLO AÑO',
+      headlineAchievement: 'SE LIBERÓ DE SUS DOS TESIS',
       mainAchievement:
-        'Sustentó sus dos tesis con éxito este año.',
+        'Se liberó de sus dos tesis con éxito este año.',
       stats: [
         { label: 'Tesis', value: '2' },
-        { label: 'Aprobadas', value: '100%' },
-        { label: 'Récord', value: '2026' },
+        { label: 'Estado', value: '¡Libre!' },
+        { label: 'Año', value: '2026' },
       ],
       accentColor: '#fb923c',
     },
