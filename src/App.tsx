@@ -42,11 +42,14 @@ import { ThreeGabrielsSlide } from './slides/ThreeGabrielsSlide';
 import { MemberSlide } from './slides/MemberSlide';
 import { SummarySlide } from './slides/SummarySlide';
 import { innovaAudio } from './utils/sound';
+import { CloudMqttClient, getRoomTopicPrefix } from './utils/cloudSync';
 
 type AppPhase = 'waiting' | 'countdown' | 'playing';
+type SyncTransport = 'detecting' | 'local' | 'cloud';
 
-const FALLBACK_PASSWORD = 'campusx100pre';
+const PRESENTER_PASSWORD = 'campusx100pre';
 const CLIENT_ID_STORAGE_KEY = 'innovawrap_client_id_v1';
+const STALE_SESSION_MS = 4 * 60 * 60 * 1000; // 4 hours
 
 interface BurstPiece {
   id: number;
@@ -68,10 +71,11 @@ interface StorySlideDef {
 interface SyncState {
   phase: AppPhase;
   countdownEndAt: number | null;
+  countdownRemainingMs?: number | null;
   currentIndex: number;
   palette: PaletteMode;
   masterId: string | null;
-  connectedCount: number;
+  connectedCount?: number;
   grantVotes: Record<string, number>;
   toolsVotes: Record<string, number>;
   toolsFirstVoteAt: number | null;
@@ -79,6 +83,37 @@ interface SyncState {
   celebrations: number;
   updatedAt: number;
   serverNow?: number;
+}
+
+interface CloudEvent {
+  type: 'PRESENCE' | 'PRESENCE_HELLO' | 'PRESENCE_LEAVE' | 'CAST_GRANT_VOTE' | 'CAST_TOOL_VOTE' | 'CAST_CELEBRATE';
+  clientId: string;
+  eventId?: string;
+  guess?: number;
+  optionId?: string;
+}
+
+function createFreshVotes() {
+  return {
+    grantVotes: { '8': 0, '15': 0, '25': 0, '40': 0 },
+    toolsVotes: { python: 0, r: 0, sql: 0, cafe: 0 },
+    toolsFirstVoteAt: null as number | null,
+    toolsRevealed: false,
+    celebrations: 0,
+  };
+}
+
+function createDefaultState(): SyncState {
+  return {
+    phase: 'waiting',
+    countdownEndAt: null,
+    countdownRemainingMs: null,
+    currentIndex: 0,
+    palette: 'glass',
+    masterId: null,
+    ...createFreshVotes(),
+    updatedAt: Date.now(),
+  };
 }
 
 function getOrCreateClientId(): string {
@@ -145,7 +180,11 @@ export function App() {
   );
 
   const clientId = useMemo(() => getOrCreateClientId(), []);
+  const roomPrefix = useMemo(() => getRoomTopicPrefix(), []);
+  const stateTopic = `${roomPrefix}/state`;
+  const eventsTopic = `${roomPrefix}/events`;
 
+  const [transport, setTransport] = useState<SyncTransport>('detecting');
   const [phase, setPhase] = useState<AppPhase>('waiting');
   const [countdownEndAt, setCountdownEndAt] = useState<number | null>(null);
   const [palette, setPalette] = useState<PaletteMode>('glass');
@@ -190,9 +229,15 @@ export function App() {
   const prevPaletteRef = useRef<PaletteMode>('glass');
   const prevCelebrationsRef = useRef(0);
 
+  const cloudClientRef = useRef<CloudMqttClient | null>(null);
+  const cloudStateRef = useRef<SyncState>(createDefaultState());
+  const peersRef = useRef<Map<string, number>>(new Map());
+  const seenEventsRef = useRef<Set<string>>(new Set());
+  const transportRef = useRef<SyncTransport>('detecting');
+  const masterCountdownTimerRef = useRef<number | null>(null);
+
   const currentSlide = slides[Math.max(0, Math.min(slides.length - 1, currentIndex))];
   const isSober = palette === 'sober';
-
   const isMaster = masterId !== null && masterId === clientId;
   const canTogglePalette = isMaster || (phase === 'waiting' && masterId === null);
 
@@ -230,10 +275,12 @@ export function App() {
     }, 2500);
   }, []);
 
-  const applyServerState = useCallback(
-    (next: SyncState) => {
+  const applySyncState = useCallback(
+    (next: SyncState, updateConnectedCount = true) => {
       if (typeof next.serverNow === 'number') {
         clockOffsetRef.current = next.serverNow - Date.now();
+      } else {
+        clockOffsetRef.current = 0;
       }
 
       const clampedIndex = Math.max(0, Math.min(slides.length - 1, next.currentIndex ?? 0));
@@ -255,23 +302,38 @@ export function App() {
       prevPaletteRef.current = next.palette;
       prevCelebrationsRef.current = next.celebrations ?? 0;
 
+      // Resolve clock-skew-proof countdown end time
+      let resolvedCountdownEnd: number | null = null;
+      if (next.phase === 'countdown') {
+        if (typeof next.countdownRemainingMs === 'number') {
+          resolvedCountdownEnd = Date.now() + Math.max(0, next.countdownRemainingMs);
+        } else if (typeof next.countdownEndAt === 'number') {
+          resolvedCountdownEnd = next.countdownEndAt - clockOffsetRef.current;
+        }
+      }
+
+      cloudStateRef.current = {
+        ...next,
+        currentIndex: clampedIndex,
+        countdownEndAt: resolvedCountdownEnd,
+      };
+
       setPhase(next.phase);
-      setCountdownEndAt(next.countdownEndAt ?? null);
+      setCountdownEndAt(resolvedCountdownEnd);
       setCurrentIndex(clampedIndex);
       setPalette(next.palette);
       setMasterId(next.masterId ?? null);
-      setConnectedCount(Math.max(1, next.connectedCount ?? 1));
+      if (updateConnectedCount && typeof next.connectedCount === 'number') {
+        setConnectedCount(Math.max(1, next.connectedCount));
+      }
       setGrantVotes(next.grantVotes ?? { '8': 0, '15': 0, '25': 0, '40': 0 });
       setToolsVotes(next.toolsVotes ?? { python: 0, r: 0, sql: 0, cafe: 0 });
       setToolsFirstVoteAt(next.toolsFirstVoteAt ?? null);
       setToolsRevealed(Boolean(next.toolsRevealed));
       setCelebrations(next.celebrations ?? 0);
 
-      if (next.phase === 'countdown' && next.countdownEndAt) {
-        const remaining = Math.max(
-          0,
-          Math.ceil((next.countdownEndAt - (Date.now() + clockOffsetRef.current)) / 1000)
-        );
+      if (next.phase === 'countdown' && resolvedCountdownEnd !== null) {
+        const remaining = Math.max(0, Math.ceil((resolvedCountdownEnd - Date.now()) / 1000));
         setSecondsLeft(remaining);
       } else if (next.phase === 'waiting') {
         setSecondsLeft(10);
@@ -280,8 +342,61 @@ export function App() {
     [showToast, slides.length, spawnConfettiBurst]
   );
 
-  // Subscribe to real-time SSE sync stream
+  const publishCloudState = useCallback(
+    (next: SyncState) => {
+      const payload: SyncState = {
+        ...next,
+        updatedAt: Date.now(),
+      };
+      cloudStateRef.current = payload;
+      applySyncState(payload, false);
+      cloudClientRef.current?.publish(stateTopic, payload, true);
+    },
+    [applySyncState, stateTopic]
+  );
+
+  // Step 1: Detect whether local Node sync API is available; otherwise use Cloud WSS MQTT (for GitHub Pages!)
   useEffect(() => {
+    let cancelled = false;
+    const ac = new AbortController();
+    const timer = window.setTimeout(() => ac.abort(), 1600);
+
+    (async () => {
+      try {
+        const res = await fetch('/api/sync/state', { cache: 'no-store', signal: ac.signal });
+        const ct = res.headers.get('content-type') || '';
+        if (res.ok && ct.includes('application/json')) {
+          const initial = (await res.json()) as SyncState;
+          if (!cancelled) {
+            transportRef.current = 'local';
+            setTransport('local');
+            setSyncConnected(true);
+            applySyncState(initial, true);
+          }
+          return;
+        }
+      } catch {
+        // Not running against local server -> switch to cloud sync
+      } finally {
+        window.clearTimeout(timer);
+      }
+
+      if (!cancelled) {
+        transportRef.current = 'cloud';
+        setTransport('cloud');
+      }
+    })();
+
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timer);
+      ac.abort();
+    };
+  }, [applySyncState]);
+
+  // Step 2a: Local SSE sync stream (when running with node server.mjs / vite dev)
+  useEffect(() => {
+    if (transport !== 'local') return;
     let closed = false;
     const es = new EventSource('/api/sync/stream');
 
@@ -294,9 +409,9 @@ export function App() {
       try {
         const parsed = JSON.parse(event.data) as SyncState;
         setSyncConnected(true);
-        applyServerState(parsed);
+        applySyncState(parsed, true);
       } catch {
-        // Ignore malformed messages
+        // Ignore malformed SSE payload
       }
     };
 
@@ -308,85 +423,447 @@ export function App() {
       closed = true;
       es.close();
     };
-  }, [applyServerState]);
+  }, [transport, applySyncState]);
 
-  const sendAction = useCallback(
-    async (
-      payload: Record<string, unknown>,
-      fallbackLocal?: () => string | null
-    ): Promise<{ ok: boolean; error?: string }> => {
-      try {
-        const res = await fetch('/api/sync/action', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ ...payload, clientId }),
-        });
+  // Step 2b: Serverless Cloud Live Sync over WSS MQTT (works on GitHub Pages across all devices!)
+  useEffect(() => {
+    if (transport !== 'cloud') return;
 
-        if (res.status === 403 || res.status === 400) {
-          const errData = (await res.json().catch(() => ({}))) as { error?: string };
-          return { ok: false, error: errData.error || 'Contraseña incorrecta' };
+    const prunePeers = () => {
+      const now = Date.now();
+      peersRef.current.set(clientId, now);
+      for (const [id, lastSeen] of peersRef.current.entries()) {
+        if (id !== clientId && now - lastSeen > 32000) {
+          peersRef.current.delete(id);
+        }
+      }
+      setConnectedCount(Math.max(1, peersRef.current.size));
+    };
+
+    let lastReplyAt = 0;
+
+    const client = new CloudMqttClient({
+      clientId,
+      topics: [stateTopic, eventsTopic],
+      onStatusChange: (connected) => {
+        setSyncConnected(connected);
+        if (connected) {
+          client.publish(eventsTopic, { type: 'PRESENCE_HELLO', clientId } satisfies CloudEvent, false);
+          prunePeers();
+        }
+      },
+      onMessage: (topic, raw) => {
+        if (!raw) return;
+        let parsed: unknown;
+        try {
+          parsed = JSON.parse(raw);
+        } catch {
+          return;
         }
 
-        if (res.ok) {
-          const data = (await res.json()) as { ok?: boolean; state?: SyncState };
-          setSyncConnected(true);
-          if (data.state) {
-            applyServerState(data.state);
+        if (topic === stateTopic) {
+          const incoming = parsed as SyncState;
+          if (!incoming || typeof incoming.phase !== 'string') return;
+          // Ignore stale retained sessions older than 4 hours
+          if (typeof incoming.updatedAt === 'number' && Date.now() - incoming.updatedAt > STALE_SESSION_MS) {
+            return;
           }
-          return { ok: true };
+          // Ignore out-of-order older messages
+          if (
+            hasHydratedRef.current &&
+            typeof incoming.updatedAt === 'number' &&
+            incoming.updatedAt < cloudStateRef.current.updatedAt
+          ) {
+            return;
+          }
+          applySyncState(incoming, false);
+          return;
         }
-      } catch {
-        // Server unavailable (e.g. static hosting fallback)
+
+        if (topic === eventsTopic) {
+          const ev = parsed as CloudEvent;
+          if (!ev || typeof ev.type !== 'string' || typeof ev.clientId !== 'string') return;
+
+          if (ev.type === 'PRESENCE' || ev.type === 'PRESENCE_HELLO') {
+            peersRef.current.set(ev.clientId, Date.now());
+            prunePeers();
+            if (ev.type === 'PRESENCE_HELLO' && ev.clientId !== clientId && Date.now() - lastReplyAt > 1500) {
+              lastReplyAt = Date.now();
+              client.publish(eventsTopic, { type: 'PRESENCE', clientId } satisfies CloudEvent, false);
+            }
+            return;
+          }
+
+          if (ev.type === 'PRESENCE_LEAVE') {
+            if (ev.clientId !== clientId) {
+              peersRef.current.delete(ev.clientId);
+              prunePeers();
+            }
+            return;
+          }
+
+          // Deduplicate event IDs
+          if (ev.eventId) {
+            if (seenEventsRef.current.has(ev.eventId)) return;
+            seenEventsRef.current.add(ev.eventId);
+            if (seenEventsRef.current.size > 300) {
+              const first = seenEventsRef.current.values().next().value;
+              if (first) seenEventsRef.current.delete(first);
+            }
+          }
+
+          // Only the authoritative presenter merges audience votes/celebrations into retained state
+          const cur = cloudStateRef.current;
+          if (cur.masterId !== clientId) return;
+
+          if (ev.type === 'CAST_GRANT_VOTE') {
+            const key = String(ev.guess ?? '');
+            if (key in cur.grantVotes) {
+              publishCloudState({
+                ...cur,
+                grantVotes: {
+                  ...cur.grantVotes,
+                  [key]: (cur.grantVotes[key] ?? 0) + 1,
+                },
+              });
+            }
+          } else if (ev.type === 'CAST_TOOL_VOTE') {
+            const key = String(ev.optionId ?? '');
+            if (!cur.toolsRevealed && key in cur.toolsVotes) {
+              publishCloudState({
+                ...cur,
+                toolsFirstVoteAt: cur.toolsFirstVoteAt ?? Date.now(),
+                toolsVotes: {
+                  ...cur.toolsVotes,
+                  [key]: (cur.toolsVotes[key] ?? 0) + 1,
+                },
+              });
+            }
+          } else if (ev.type === 'CAST_CELEBRATE') {
+            publishCloudState({
+              ...cur,
+              celebrations: (cur.celebrations ?? 0) + 1,
+            });
+          }
+        }
+      },
+    });
+
+    cloudClientRef.current = client;
+    client.start();
+
+    const heartbeat = window.setInterval(() => {
+      if (client.isConnected()) {
+        client.publish(eventsTopic, { type: 'PRESENCE', clientId } satisfies CloudEvent, false);
+      }
+      prunePeers();
+    }, 12000);
+
+    const onUnload = () => {
+      client.publish(eventsTopic, { type: 'PRESENCE_LEAVE', clientId } satisfies CloudEvent, false);
+    };
+    window.addEventListener('beforeunload', onUnload);
+
+    return () => {
+      window.removeEventListener('beforeunload', onUnload);
+      window.clearInterval(heartbeat);
+      client.stop();
+      cloudClientRef.current = null;
+    };
+  }, [transport, clientId, stateTopic, eventsTopic, applySyncState, publishCloudState]);
+
+  // Presenter-driven lockstep countdown in Cloud Mode (publishes every second so all phones stay synced)
+  useEffect(() => {
+    if (masterCountdownTimerRef.current) {
+      window.clearInterval(masterCountdownTimerRef.current);
+      masterCountdownTimerRef.current = null;
+    }
+
+    if (transport !== 'cloud' || !isMaster || phase !== 'countdown' || !countdownEndAt) return;
+
+    let lastPublishedSec = Math.max(0, Math.ceil((countdownEndAt - Date.now()) / 1000));
+
+    masterCountdownTimerRef.current = window.setInterval(() => {
+      const remainingMs = Math.max(0, countdownEndAt - Date.now());
+      const sec = Math.max(0, Math.ceil(remainingMs / 1000));
+
+      if (remainingMs <= 0) {
+        if (masterCountdownTimerRef.current) {
+          window.clearInterval(masterCountdownTimerRef.current);
+          masterCountdownTimerRef.current = null;
+        }
+        const cur = cloudStateRef.current;
+        if (cur.phase === 'countdown' && cur.masterId === clientId) {
+          publishCloudState({
+            ...cur,
+            phase: 'playing',
+            countdownEndAt: null,
+            countdownRemainingMs: null,
+            currentIndex: 0,
+          });
+        }
+        return;
       }
 
-      if (fallbackLocal) {
-        const err = fallbackLocal();
-        if (err) return { ok: false, error: err };
+      if (sec !== lastPublishedSec) {
+        lastPublishedSec = sec;
+        const cur = cloudStateRef.current;
+        if (cur.phase === 'countdown' && cur.masterId === clientId) {
+          publishCloudState({
+            ...cur,
+            countdownRemainingMs: sec * 1000,
+          });
+        }
+      }
+    }, 200);
+
+    return () => {
+      if (masterCountdownTimerRef.current) {
+        window.clearInterval(masterCountdownTimerRef.current);
+        masterCountdownTimerRef.current = null;
+      }
+    };
+  }, [transport, isMaster, phase, countdownEndAt, clientId, publishCloudState]);
+
+  // Unified Action Dispatcher (Local Node SSE OR Cloud WSS MQTT)
+  const dispatchAction = useCallback(
+    async (payload: Record<string, unknown>): Promise<{ ok: boolean; error?: string }> => {
+      const type = String(payload.type || '');
+
+      if (transportRef.current === 'local') {
+        try {
+          const res = await fetch('/api/sync/action', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ ...payload, clientId }),
+          });
+          if (res.status === 403 || res.status === 400) {
+            const errData = (await res.json().catch(() => ({}))) as { error?: string };
+            return { ok: false, error: errData.error || 'Contraseña incorrecta' };
+          }
+          if (res.ok) {
+            const data = (await res.json()) as { state?: SyncState };
+            setSyncConnected(true);
+            if (data.state) applySyncState(data.state, true);
+            return { ok: true };
+          }
+        } catch {
+          return { ok: false, error: 'Error de conexión con el servidor local.' };
+        }
+      }
+
+      // Cloud WSS MQTT mode (GitHub Pages!)
+      const cloudClient = cloudClientRef.current;
+      const password = typeof payload.password === 'string' ? payload.password.trim() : '';
+      const cur = cloudStateRef.current;
+      const curIsMaster = cur.masterId !== null && cur.masterId === clientId;
+
+      if (type === 'START_NOW' || type === 'START_COUNTDOWN') {
+        if (password !== PRESENTER_PASSWORD) {
+          return { ok: false, error: 'Contraseña incorrecta' };
+        }
+        if (cloudClient && !cloudClient.isConnected()) {
+          await cloudClient.waitUntilConnected(3000);
+        }
+        if (type === 'START_NOW') {
+          publishCloudState({
+            ...cur,
+            masterId: clientId,
+            phase: 'playing',
+            countdownEndAt: null,
+            countdownRemainingMs: null,
+            currentIndex: 0,
+          });
+        } else {
+          publishCloudState({
+            ...cur,
+            masterId: clientId,
+            phase: 'countdown',
+            countdownEndAt: Date.now() + 10000,
+            countdownRemainingMs: 10000,
+            currentIndex: 0,
+          });
+        }
         return { ok: true };
       }
 
-      return { ok: false, error: 'No se pudo conectar con el servidor de sincronización.' };
+      if (type === 'CLAIM_CONTROL') {
+        if (password !== PRESENTER_PASSWORD) {
+          return { ok: false, error: 'Contraseña incorrecta' };
+        }
+        if (cloudClient && !cloudClient.isConnected()) {
+          await cloudClient.waitUntilConnected(3000);
+        }
+        publishCloudState({
+          ...cur,
+          masterId: clientId,
+        });
+        return { ok: true };
+      }
+
+      if (type === 'SET_SLIDE') {
+        if (cur.phase === 'playing' && curIsMaster && typeof payload.index === 'number') {
+          const clamped = Math.max(0, Math.min(slides.length - 1, Math.floor(payload.index)));
+          publishCloudState({ ...cur, currentIndex: clamped });
+        }
+        return { ok: true };
+      }
+
+      if (type === 'TOGGLE_PALETTE') {
+        const allowed = curIsMaster || (cur.phase === 'waiting' && cur.masterId === null);
+        if (allowed) {
+          publishCloudState({
+            ...cur,
+            palette: cur.palette === 'glass' ? 'sober' : 'glass',
+          });
+        }
+        return { ok: true };
+      }
+
+      if (type === 'CAST_GRANT_VOTE') {
+        const guess = Number(payload.guess);
+        if (curIsMaster) {
+          const key = String(guess);
+          if (key in cur.grantVotes) {
+            publishCloudState({
+              ...cur,
+              grantVotes: { ...cur.grantVotes, [key]: (cur.grantVotes[key] ?? 0) + 1 },
+            });
+          }
+        } else {
+          cloudClient?.publish(
+            eventsTopic,
+            {
+              type: 'CAST_GRANT_VOTE',
+              clientId,
+              guess,
+              eventId: `${clientId}-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+            } satisfies CloudEvent,
+            false
+          );
+        }
+        return { ok: true };
+      }
+
+      if (type === 'CAST_TOOL_VOTE') {
+        const optionId = String(payload.optionId || '');
+        if (cur.toolsRevealed) return { ok: true };
+        if (curIsMaster) {
+          if (optionId in cur.toolsVotes) {
+            publishCloudState({
+              ...cur,
+              toolsFirstVoteAt: cur.toolsFirstVoteAt ?? Date.now(),
+              toolsVotes: { ...cur.toolsVotes, [optionId]: (cur.toolsVotes[optionId] ?? 0) + 1 },
+            });
+          }
+        } else {
+          cloudClient?.publish(
+            eventsTopic,
+            {
+              type: 'CAST_TOOL_VOTE',
+              clientId,
+              optionId,
+              eventId: `${clientId}-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+            } satisfies CloudEvent,
+            false
+          );
+        }
+        return { ok: true };
+      }
+
+      if (type === 'REVEAL_TOOLS') {
+        if (curIsMaster && !cur.toolsRevealed) {
+          publishCloudState({ ...cur, toolsRevealed: true });
+        }
+        return { ok: true };
+      }
+
+      if (type === 'RESET_TOOLS') {
+        if (curIsMaster) {
+          publishCloudState({
+            ...cur,
+            toolsVotes: { python: 0, r: 0, sql: 0, cafe: 0 },
+            toolsFirstVoteAt: null,
+            toolsRevealed: false,
+          });
+        }
+        return { ok: true };
+      }
+
+      if (type === 'CAST_CELEBRATE') {
+        if (curIsMaster) {
+          publishCloudState({ ...cur, celebrations: (cur.celebrations ?? 0) + 1 });
+        } else {
+          spawnConfettiBurst(cur.palette === 'sober');
+          cloudClient?.publish(
+            eventsTopic,
+            {
+              type: 'CAST_CELEBRATE',
+              clientId,
+              eventId: `${clientId}-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+            } satisfies CloudEvent,
+            false
+          );
+        }
+        return { ok: true };
+      }
+
+      if (type === 'RESTART') {
+        if (curIsMaster) {
+          publishCloudState({
+            ...cur,
+            ...createFreshVotes(),
+            phase: 'playing',
+            countdownEndAt: null,
+            countdownRemainingMs: null,
+            currentIndex: 0,
+          });
+        }
+        return { ok: true };
+      }
+
+      if (type === 'RETURN_TO_START') {
+        if (curIsMaster) {
+          publishCloudState({
+            ...cur,
+            ...createFreshVotes(),
+            phase: 'waiting',
+            countdownEndAt: null,
+            countdownRemainingMs: null,
+            currentIndex: 0,
+            masterId: null,
+          });
+        }
+        return { ok: true };
+      }
+
+      return { ok: true };
     },
-    [applyServerState, clientId]
+    [applySyncState, clientId, eventsTopic, publishCloudState, slides.length, spawnConfettiBurst]
   );
 
   const startNow = useCallback(
     async (password: string): Promise<string | null> => {
-      const result = await sendAction({ type: 'START_NOW', password }, () => {
-        if (password !== FALLBACK_PASSWORD) return 'Contraseña incorrecta';
-        setMasterId(clientId);
-        setCurrentIndex(0);
-        setPhase('playing');
-        innovaAudio.playTransition(1);
-        return null;
-      });
+      const result = await dispatchAction({ type: 'START_NOW', password });
       if (result.ok) {
         innovaAudio.playTransition(1);
         return null;
       }
       return result.error || 'Contraseña incorrecta';
     },
-    [clientId, sendAction]
+    [dispatchAction]
   );
 
   const startCountdown = useCallback(
     async (password: string): Promise<string | null> => {
-      const result = await sendAction({ type: 'START_COUNTDOWN', password }, () => {
-        if (password !== FALLBACK_PASSWORD) return 'Contraseña incorrecta';
-        setMasterId(clientId);
-        setSecondsLeft(10);
-        setCountdownEndAt(Date.now() + 10000);
-        setPhase('countdown');
-        innovaAudio.playTransition(0);
-        return null;
-      });
+      const result = await dispatchAction({ type: 'START_COUNTDOWN', password });
       if (result.ok) {
         innovaAudio.playTransition(0);
         return null;
       }
       return result.error || 'Contraseña incorrecta';
     },
-    [clientId, sendAction]
+    [dispatchAction]
   );
 
   const handleClaimControl = async (e: React.FormEvent) => {
@@ -401,12 +878,7 @@ export function App() {
     setClaimSubmitting(true);
     setClaimError(null);
     try {
-      const result = await sendAction({ type: 'CLAIM_CONTROL', password: trimmed }, () => {
-        if (trimmed !== FALLBACK_PASSWORD) return 'Contraseña incorrecta';
-        setMasterId(clientId);
-        return null;
-      });
-
+      const result = await dispatchAction({ type: 'CLAIM_CONTROL', password: trimmed });
       if (result.ok) {
         setClaimModalOpen(false);
         setClaimPassword('');
@@ -423,13 +895,9 @@ export function App() {
     (nextIdx: number) => {
       if (!isMaster) return;
       const clamped = Math.max(0, Math.min(slides.length - 1, nextIdx));
-      void sendAction({ type: 'SET_SLIDE', index: clamped }, () => {
-        setCurrentIndex(clamped);
-        innovaAudio.playTransition(clamped);
-        return null;
-      });
+      void dispatchAction({ type: 'SET_SLIDE', index: clamped });
     },
-    [isMaster, sendAction, slides.length]
+    [dispatchAction, isMaster, slides.length]
   );
 
   const handleNext = useCallback(() => {
@@ -448,55 +916,32 @@ export function App() {
 
   const togglePalette = useCallback(() => {
     if (!canTogglePalette) return;
-    void sendAction({ type: 'TOGGLE_PALETTE' }, () => {
-      setPalette((prev) => {
-        const next = prev === 'glass' ? 'sober' : 'glass';
-        showToast(next === 'sober' ? 'Paleta Sobria InnovaLab' : 'Paleta Liquid Glass');
-        return next;
-      });
-      return null;
-    });
-  }, [canTogglePalette, sendAction, showToast]);
+    void dispatchAction({ type: 'TOGGLE_PALETTE' });
+  }, [canTogglePalette, dispatchAction]);
 
   const handleReturnToStart = useCallback(() => {
     if (!isMaster) return;
-    void sendAction({ type: 'RETURN_TO_START' }, () => {
-      setPhase('waiting');
-      setCountdownEndAt(null);
-      setCurrentIndex(0);
-      setMasterId(null);
-      return null;
-    });
-  }, [isMaster, sendAction]);
+    void dispatchAction({ type: 'RETURN_TO_START' });
+  }, [dispatchAction, isMaster]);
 
-  // Synchronized countdown ticker
+  // Smooth local display ticker during countdown (for both presenter and viewers)
   useEffect(() => {
     if (phase !== 'countdown' || !countdownEndAt) return;
 
     const updateTick = () => {
-      const remaining = Math.max(
-        0,
-        Math.ceil((countdownEndAt - (Date.now() + clockOffsetRef.current)) / 1000)
-      );
+      const remaining = Math.max(0, Math.ceil((countdownEndAt - Date.now()) / 1000));
       setSecondsLeft((prev) => {
         if (remaining !== prev && remaining > 0) {
           innovaAudio.playTransition(remaining);
         }
         return remaining;
       });
-
-      if (!syncConnected && remaining <= 0) {
-        setPhase('playing');
-        setCountdownEndAt(null);
-        setCurrentIndex(0);
-        innovaAudio.playTransition(1);
-      }
     };
 
     updateTick();
     const id = window.setInterval(updateTick, 150);
     return () => window.clearInterval(id);
-  }, [phase, countdownEndAt, syncConnected]);
+  }, [phase, countdownEndAt]);
 
   // Global keyboard shortcuts (master-only navigation, never capture while typing in inputs)
   useEffect(() => {
@@ -620,24 +1065,12 @@ export function App() {
   };
 
   const triggerCelebrate = useCallback(() => {
-    void sendAction({ type: 'CAST_CELEBRATE' }, () => {
-      setCelebrations((c) => c + 1);
-      spawnConfettiBurst(isSober);
-      return null;
-    });
-  }, [isSober, sendAction, spawnConfettiBurst]);
+    void dispatchAction({ type: 'CAST_CELEBRATE' });
+  }, [dispatchAction]);
 
   const handleRestart = () => {
     if (!isMaster) return;
-    void sendAction({ type: 'RESTART' }, () => {
-      setGrantVotes({ '8': 0, '15': 0, '25': 0, '40': 0 });
-      setToolsVotes({ python: 0, r: 0, sql: 0, cafe: 0 });
-      setToolsFirstVoteAt(null);
-      setToolsRevealed(false);
-      setCelebrations(0);
-      setCurrentIndex(0);
-      return null;
-    });
+    void dispatchAction({ type: 'RESTART' });
   };
 
   const renderSlide = () => {
@@ -683,13 +1116,7 @@ export function App() {
           <GrantGuessSlide
             grantVotes={grantVotes}
             onVoteGuess={(guess) => {
-              void sendAction({ type: 'CAST_GRANT_VOTE', guess }, () => {
-                setGrantVotes((prev) => ({
-                  ...prev,
-                  [String(guess)]: (prev[String(guess)] ?? 0) + 1,
-                }));
-                return null;
-              });
+              void dispatchAction({ type: 'CAST_GRANT_VOTE', guess });
             }}
             isSober={isSober}
           />
@@ -713,30 +1140,15 @@ export function App() {
             isMaster={isMaster}
             onVote={(optionId) => {
               if (toolsRevealed) return;
-              void sendAction({ type: 'CAST_TOOL_VOTE', optionId }, () => {
-                if (toolsFirstVoteAt === null) setToolsFirstVoteAt(Date.now());
-                setToolsVotes((prev) => ({
-                  ...prev,
-                  [optionId]: (prev[optionId] ?? 0) + 1,
-                }));
-                return null;
-              });
+              void dispatchAction({ type: 'CAST_TOOL_VOTE', optionId });
             }}
             onReveal={() => {
               if (!isMaster) return;
-              void sendAction({ type: 'REVEAL_TOOLS' }, () => {
-                setToolsRevealed(true);
-                return null;
-              });
+              void dispatchAction({ type: 'REVEAL_TOOLS' });
             }}
             onReset={() => {
               if (!isMaster) return;
-              void sendAction({ type: 'RESET_TOOLS' }, () => {
-                setToolsVotes({ python: 0, r: 0, sql: 0, cafe: 0 });
-                setToolsFirstVoteAt(null);
-                setToolsRevealed(false);
-                return null;
-              });
+              void dispatchAction({ type: 'RESET_TOOLS' });
             }}
             isSober={isSober}
           />
@@ -809,6 +1221,17 @@ export function App() {
       ? 'countdown'
       : currentSlide.variant;
 
+  const hudIconBtnStyle: React.CSSProperties = {
+    cursor: 'pointer',
+    width: 'clamp(30px, 8vw, 34px)',
+    height: 'clamp(30px, 8vw, 34px)',
+    borderRadius: '50%',
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    flexShrink: 0,
+  };
+
   return (
     <div
       className={`wrapped-stage ${isSober ? 'theme-sober' : 'theme-glass'}`}
@@ -832,19 +1255,21 @@ export function App() {
         accentColor={phase === 'playing' ? currentSlide.accentColor : '#66d8c1'}
       />
 
-      {/* Minimalist Top HUD */}
+      {/* Minimalist Top HUD (guaranteed bounded within viewport on all widths) */}
       <header
         style={{
           position: 'fixed',
           top: 0,
           left: 0,
           right: 0,
+          maxWidth: '100vw',
           zIndex: 40,
-          padding: 'max(12px, env(safe-area-inset-top)) clamp(14px, 3vw, 28px) 10px',
+          padding: 'max(10px, env(safe-area-inset-top)) clamp(10px, 3vw, 24px) 8px',
           display: 'flex',
           flexDirection: 'column',
-          gap: 10,
+          gap: 8,
           pointerEvents: 'none',
+          boxSizing: 'border-box',
         }}
       >
         {phase === 'playing' && (
@@ -881,18 +1306,37 @@ export function App() {
           </div>
         )}
 
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
-          <div style={{ pointerEvents: 'auto', opacity: phase === 'waiting' ? 0.85 : 1 }}>
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            gap: 8,
+            width: '100%',
+            minWidth: 0,
+          }}
+        >
+          <div style={{ pointerEvents: 'auto', opacity: phase === 'waiting' ? 0.85 : 1, minWidth: 0, flexShrink: 1 }}>
             <InnovaLogo variant="light" size="sm" />
           </div>
 
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8, pointerEvents: 'auto' }}>
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: 'clamp(4px, 1.4vw, 8px)',
+              pointerEvents: 'auto',
+              flexShrink: 0,
+              maxWidth: '100%',
+            }}
+          >
             {phase !== 'waiting' && (
               isMaster ? (
                 <span
                   className="liquid-pill"
+                  title="Presentador"
                   style={{
-                    padding: '6px 11px',
+                    padding: '5px clamp(7px, 2vw, 11px)',
                     borderRadius: 999,
                     fontSize: '0.72rem',
                     fontWeight: 800,
@@ -900,17 +1344,19 @@ export function App() {
                     display: 'inline-flex',
                     alignItems: 'center',
                     gap: 5,
+                    flexShrink: 0,
                   }}
                 >
                   <Crown size={13} />
-                  Presentador
+                  <span className="hud-role-label">Presentador</span>
                 </span>
               ) : (
                 <>
                   <span
                     className="liquid-pill"
+                    title="Sincronizado en vivo"
                     style={{
-                      padding: '6px 11px',
+                      padding: '5px clamp(7px, 2vw, 11px)',
                       borderRadius: 999,
                       fontSize: '0.72rem',
                       fontWeight: 700,
@@ -918,10 +1364,11 @@ export function App() {
                       display: 'inline-flex',
                       alignItems: 'center',
                       gap: 5,
+                      flexShrink: 0,
                     }}
                   >
                     <Radio size={12} color="#66d8c1" />
-                    En vivo
+                    <span className="hud-role-label">En vivo</span>
                   </span>
                   <button
                     type="button"
@@ -933,16 +1380,7 @@ export function App() {
                     aria-label="Tomar control como presentador"
                     title="Tomar control como presentador"
                     className="liquid-pill"
-                    style={{
-                      cursor: 'pointer',
-                      width: 34,
-                      height: 34,
-                      borderRadius: '50%',
-                      color: '#f7fffc',
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                    }}
+                    style={{ ...hudIconBtnStyle, color: '#f7fffc' }}
                   >
                     <KeyRound size={14} />
                   </button>
@@ -957,18 +1395,9 @@ export function App() {
                 aria-label="Cambiar paleta de colores"
                 title="Cambiar paleta de colores"
                 className="liquid-pill"
-                style={{
-                  cursor: 'pointer',
-                  width: 34,
-                  height: 34,
-                  borderRadius: '50%',
-                  color: '#66d8c1',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                }}
+                style={{ ...hudIconBtnStyle, color: '#66d8c1' }}
               >
-                <Palette size={15} />
+                <Palette size={14} />
               </button>
             )}
 
@@ -979,16 +1408,7 @@ export function App() {
                 aria-label="Volver a la pantalla de inicio"
                 title="Volver a la pantalla de inicio"
                 className="liquid-pill"
-                style={{
-                  cursor: 'pointer',
-                  width: 34,
-                  height: 34,
-                  borderRadius: '50%',
-                  color: '#f7fffc',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                }}
+                style={{ ...hudIconBtnStyle, color: '#f7fffc' }}
               >
                 <Home size={14} />
               </button>
@@ -998,18 +1418,9 @@ export function App() {
               onClick={toggleSound}
               aria-label={soundEnabled ? 'Silenciar audio' : 'Activar audio'}
               className="liquid-pill"
-              style={{
-                cursor: 'pointer',
-                width: 34,
-                height: 34,
-                borderRadius: '50%',
-                color: soundEnabled ? '#66d8c1' : '#f7fffc',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-              }}
+              style={{ ...hudIconBtnStyle, color: soundEnabled ? '#66d8c1' : '#f7fffc' }}
             >
-              {soundEnabled ? <Volume2 size={15} /> : <VolumeX size={15} />}
+              {soundEnabled ? <Volume2 size={14} /> : <VolumeX size={14} />}
             </button>
 
             <button
@@ -1017,18 +1428,9 @@ export function App() {
               aria-label={isFullscreen ? 'Salir de pantalla completa' : 'Pantalla completa'}
               title={isFullscreen ? 'Salir de pantalla completa' : 'Pantalla completa'}
               className="liquid-pill"
-              style={{
-                cursor: 'pointer',
-                width: 34,
-                height: 34,
-                borderRadius: '50%',
-                color: isFullscreen ? '#66d8c1' : '#f7fffc',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-              }}
+              style={{ ...hudIconBtnStyle, color: isFullscreen ? '#66d8c1' : '#f7fffc' }}
             >
-              {isFullscreen ? <Minimize2 size={15} /> : <Maximize2 size={15} />}
+              {isFullscreen ? <Minimize2 size={14} /> : <Maximize2 size={14} />}
             </button>
           </div>
         </div>
@@ -1043,10 +1445,11 @@ export function App() {
             exit={{ opacity: 0, y: -12 }}
             style={{
               position: 'fixed',
-              top: 66,
+              top: 62,
               left: '50%',
               transform: 'translateX(-50%)',
               zIndex: 60,
+              maxWidth: 'calc(100vw - 24px)',
               padding: '6px 14px',
               borderRadius: 999,
               background: '#66d8c1',
@@ -1054,6 +1457,9 @@ export function App() {
               fontSize: '0.75rem',
               fontWeight: 800,
               pointerEvents: 'none',
+              whiteSpace: 'nowrap',
+              overflow: 'hidden',
+              textOverflow: 'ellipsis',
             }}
           >
             {paletteToast}
@@ -1078,7 +1484,7 @@ export function App() {
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              padding: 20,
+              padding: 16,
             }}
           >
             <motion.form
@@ -1090,16 +1496,18 @@ export function App() {
               className="liquid-surface"
               style={{
                 width: '100%',
-                maxWidth: 360,
+                maxWidth: 'min(360px, calc(100vw - 32px))',
+                maxHeight: 'calc(100dvh - 32px)',
+                overflowY: 'auto',
                 borderRadius: 22,
-                padding: 20,
+                padding: 18,
                 display: 'flex',
                 flexDirection: 'column',
                 gap: 12,
               }}
             >
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                <span style={{ fontWeight: 800, fontSize: '0.92rem', color: '#66d8c1' }}>
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
+                <span style={{ fontWeight: 800, fontSize: '0.9rem', color: '#66d8c1' }}>
                   Tomar control de presentación
                 </span>
                 <button
@@ -1112,6 +1520,7 @@ export function App() {
                     border: 'none',
                     color: '#f7fffc',
                     display: 'flex',
+                    flexShrink: 0,
                   }}
                 >
                   <X size={18} />
@@ -1190,7 +1599,7 @@ export function App() {
                 style={{
                   position: 'fixed',
                   top: 64,
-                  bottom: 52,
+                  bottom: 60,
                   left: 0,
                   width: '28%',
                   zIndex: 15,
@@ -1202,7 +1611,7 @@ export function App() {
                 style={{
                   position: 'fixed',
                   top: 64,
-                  bottom: 52,
+                  bottom: 60,
                   right: 0,
                   width: '72%',
                   zIndex: 15,
@@ -1221,7 +1630,8 @@ export function App() {
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
                 transition={{ duration: 0.28, ease: 'easeOut' }}
-                style={{ width: '100%', height: '100%', display: 'flex', alignItems: 'center' }}
+                className="slide-scroll-inner no-scrollbar"
+                style={{ height: '100%' }}
               >
                 {renderSlide()}
               </motion.div>
@@ -1263,15 +1673,18 @@ export function App() {
           <div
             style={{
               position: 'fixed',
-              bottom: 'max(12px, env(safe-area-inset-bottom))',
+              bottom: 'max(10px, env(safe-area-inset-bottom))',
               left: 0,
               right: 0,
+              maxWidth: '100vw',
               zIndex: 35,
-              padding: '0 clamp(14px, 3vw, 28px)',
+              padding: '0 clamp(10px, 3vw, 24px)',
               display: 'flex',
               justifyContent: isMaster ? 'space-between' : 'center',
               alignItems: 'center',
+              gap: 8,
               pointerEvents: 'none',
+              boxSizing: 'border-box',
             }}
           >
             {isMaster && (
@@ -1291,6 +1704,7 @@ export function App() {
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
+                  flexShrink: 0,
                 }}
               >
                 <ChevronLeft size={18} />
@@ -1305,7 +1719,8 @@ export function App() {
               style={{
                 cursor: 'pointer',
                 pointerEvents: 'auto',
-                padding: '8px 16px',
+                maxWidth: isMaster ? 'calc(100vw - 112px)' : 'calc(100vw - 32px)',
+                padding: '8px 15px',
                 borderRadius: 999,
                 border: '1px solid rgba(255,255,255,0.28)',
                 background: isSober ? '#0d6c5c' : 'rgba(102, 216, 193, 0.22)',
@@ -1316,9 +1731,12 @@ export function App() {
                 display: 'inline-flex',
                 alignItems: 'center',
                 gap: 7,
+                whiteSpace: 'nowrap',
+                overflow: 'hidden',
+                textOverflow: 'ellipsis',
               }}
             >
-              <PartyPopper size={15} color="#66d8c1" />
+              <PartyPopper size={15} color="#66d8c1" style={{ flexShrink: 0 }} />
               <span>¡Celebrar!{celebrations > 0 ? ` (${celebrations})` : ''}</span>
             </motion.button>
 
@@ -1339,6 +1757,7 @@ export function App() {
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
+                  flexShrink: 0,
                 }}
               >
                 <ChevronRight size={18} />

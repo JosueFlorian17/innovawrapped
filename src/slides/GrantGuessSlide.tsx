@@ -74,10 +74,10 @@ export const GrantGuessSlide: React.FC<GrantGuessSlideProps> = ({
         onClick={(e) => e.stopPropagation()}
         style={{
           display: 'grid',
-          gridTemplateColumns: 'repeat(4, minmax(70px, 134px))',
-          gap: 'clamp(10px, 2vw, 18px)',
+          gridTemplateColumns: 'repeat(4, minmax(0, 1fr))',
+          gap: 'clamp(8px, 2vw, 16px)',
           width: '100%',
-          maxWidth: 600,
+          maxWidth: 560,
           justifyContent: 'center',
         }}
       >
@@ -100,7 +100,7 @@ export const GrantGuessSlide: React.FC<GrantGuessSlideProps> = ({
               style={{
                 cursor: 'pointer',
                 position: 'relative',
-                padding: 'clamp(14px, 2.4vh, 22px) 10px',
+                padding: 'clamp(12px, 2vh, 20px) 6px',
                 borderRadius: 20,
                 background: isLeading
                   ? '#66d8c1'

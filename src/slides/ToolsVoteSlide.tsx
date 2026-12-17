@@ -63,11 +63,16 @@ export const ToolsVoteSlide: React.FC<ToolsVoteSlideProps> = ({
 
   return (
     <div
+      className="no-scrollbar"
       style={{
         width: '100%',
+        maxHeight: '100%',
+        overflowY: 'auto',
+        overflowX: 'hidden',
+        paddingBlock: 4,
         display: 'flex',
         flexDirection: 'column',
-        gap: 'clamp(14px, 2.6vh, 24px)',
+        gap: 'clamp(10px, 2vh, 18px)',
       }}
     >
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', flexWrap: 'wrap', gap: 10 }}>
@@ -89,7 +94,7 @@ export const ToolsVoteSlide: React.FC<ToolsVoteSlideProps> = ({
       <div
         data-interactive="true"
         onClick={(e) => e.stopPropagation()}
-        style={{ display: 'flex', flexDirection: 'column', gap: 'clamp(10px, 1.8vh, 15px)' }}
+        style={{ display: 'flex', flexDirection: 'column', gap: 'clamp(8px, 1.4vh, 13px)' }}
       >
         {OPTIONS.map((opt) => {
           const count = votes[opt.id] ?? 0;
@@ -112,7 +117,7 @@ export const ToolsVoteSlide: React.FC<ToolsVoteSlideProps> = ({
                 textAlign: 'left',
                 width: '100%',
                 borderRadius: 18,
-                padding: 'clamp(10px, 1.6vh, 14px) clamp(14px, 2vw, 18px)',
+                padding: 'clamp(8px, 1.3vh, 12px) clamp(12px, 2vw, 16px)',
                 background: isSober
                   ? isRealWinner
                     ? '#0d6c5c'
@@ -231,7 +236,7 @@ export const ToolsVoteSlide: React.FC<ToolsVoteSlideProps> = ({
       <div
         data-interactive="true"
         onClick={(e) => e.stopPropagation()}
-        style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}
+        style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap', paddingBottom: 6 }}
       >
         {isMaster ? (
           !revealed ? (

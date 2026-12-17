@@ -104,8 +104,8 @@ export const CoresSlide: React.FC<CoresSlideProps> = ({ isSober = false }) => {
           >
             <div
               style={{
-                width: 'clamp(92px, 20vw, 186px)',
-                height: 'clamp(92px, 20vw, 186px)',
+                width: 'clamp(82px, min(22vw, 24vh), 180px)',
+                height: 'clamp(82px, min(22vw, 24vh), 180px)',
                 borderRadius: '50%',
                 padding: 4,
                 background: isSober

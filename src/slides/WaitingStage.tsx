@@ -61,6 +61,7 @@ export const WaitingStage: React.FC<WaitingStageProps> = ({
 
   return (
     <div
+      className="no-scrollbar"
       style={{
         position: 'relative',
         zIndex: 20,
@@ -69,10 +70,11 @@ export const WaitingStage: React.FC<WaitingStageProps> = ({
         display: 'flex',
         flexDirection: 'column',
         alignItems: 'center',
-        justifyContent: 'center',
-        padding: '24px',
+        padding:
+          'max(60px, calc(env(safe-area-inset-top) + 48px)) clamp(14px, 4vw, 24px) max(18px, calc(env(safe-area-inset-bottom) + 12px))',
         textAlign: 'center',
         overflowY: 'auto',
+        overflowX: 'hidden',
       }}
     >
       <AnimatePresence mode="wait">
@@ -84,10 +86,11 @@ export const WaitingStage: React.FC<WaitingStageProps> = ({
             exit={{ opacity: 0, scale: 1.05, filter: 'blur(10px)' }}
             transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
             style={{
+              marginBlock: 'auto',
               display: 'flex',
               flexDirection: 'column',
               alignItems: 'center',
-              maxWidth: 520,
+              maxWidth: 480,
               width: '100%',
             }}
           >
@@ -95,12 +98,13 @@ export const WaitingStage: React.FC<WaitingStageProps> = ({
             <div
               style={{
                 position: 'relative',
-                width: 108,
-                height: 108,
+                width: 'clamp(70px, 12vh, 104px)',
+                height: 'clamp(70px, 12vh, 104px)',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                marginBottom: 20,
+                marginBottom: 'clamp(12px, 2.2vh, 20px)',
+                flexShrink: 0,
               }}
             >
               <div
@@ -121,7 +125,7 @@ export const WaitingStage: React.FC<WaitingStageProps> = ({
                     : '0 20px 60px rgba(102, 216, 193, 0.22), inset 0 1px 2px rgba(255, 255, 255, 0.45)',
                 }}
               />
-              <div style={{ position: 'relative', zIndex: 2 }}>
+              <div style={{ position: 'relative', zIndex: 2, transform: 'scale(0.9)' }}>
                 <InnovaLogo variant="light" size="lg" showText={false} />
               </div>
             </div>
@@ -129,7 +133,7 @@ export const WaitingStage: React.FC<WaitingStageProps> = ({
             <h1
               className="font-display"
               style={{
-                fontSize: 'clamp(2rem, 5.6vw, 3.5rem)',
+                fontSize: 'clamp(1.75rem, 5.2vw, 3.2rem)',
                 fontWeight: 800,
                 lineHeight: 1.05,
                 color: '#f7fffc',
@@ -141,10 +145,11 @@ export const WaitingStage: React.FC<WaitingStageProps> = ({
 
             <p
               style={{
-                marginTop: 10,
-                fontSize: 'clamp(0.92rem, 2vw, 1.1rem)',
+                marginTop: 8,
+                fontSize: 'clamp(0.84rem, 1.9vw, 1.02rem)',
                 color: 'rgba(247, 255, 252, 0.78)',
                 fontWeight: 500,
+                maxWidth: 420,
               }}
             >
               {WRAPPED_DATA.tagline}
@@ -153,28 +158,31 @@ export const WaitingStage: React.FC<WaitingStageProps> = ({
             {/* Palette Switcher Button at Start */}
             <motion.button
               type="button"
-              whileHover={{ scale: 1.04 }}
+              whileHover={{ scale: 1.03 }}
               whileTap={{ scale: 0.96 }}
               onClick={onTogglePalette}
               className="liquid-pill"
               style={{
-                marginTop: 18,
+                marginTop: 'clamp(12px, 2vh, 18px)',
+                maxWidth: '100%',
                 cursor: 'pointer',
-                padding: '9px 16px',
+                padding: '8px 14px',
                 borderRadius: 999,
                 color: '#f7fffc',
                 fontWeight: 700,
-                fontSize: '0.84rem',
+                fontSize: 'clamp(0.76rem, 1.8vw, 0.84rem)',
                 display: 'inline-flex',
+                flexWrap: 'wrap',
                 alignItems: 'center',
-                gap: 9,
+                justifyContent: 'center',
+                gap: 8,
               }}
             >
-              <Palette size={15} color="#66d8c1" />
+              <Palette size={15} color="#66d8c1" style={{ flexShrink: 0 }} />
               <span
                 style={{
-                  width: 12,
-                  height: 12,
+                  width: 11,
+                  height: 11,
                   borderRadius: '50%',
                   background: isSober
                     ? 'linear-gradient(135deg, #063b3b 0%, #66d8c1 100%)'
@@ -186,7 +194,7 @@ export const WaitingStage: React.FC<WaitingStageProps> = ({
               <span>Paleta: {isSober ? 'Sobria InnovaLab' : 'Liquid Glass'}</span>
               <span
                 style={{
-                  fontSize: '0.7rem',
+                  fontSize: '0.68rem',
                   fontWeight: 800,
                   padding: '2px 8px',
                   borderRadius: 999,
@@ -209,14 +217,14 @@ export const WaitingStage: React.FC<WaitingStageProps> = ({
               }}
               className="liquid-surface"
               style={{
-                marginTop: 20,
+                marginTop: 'clamp(12px, 2.2vh, 18px)',
                 width: '100%',
-                maxWidth: 430,
-                borderRadius: 22,
-                padding: '18px 20px',
+                maxWidth: 420,
+                borderRadius: 20,
+                padding: 'clamp(14px, 2.2vh, 18px) clamp(14px, 3vw, 20px)',
                 display: 'flex',
                 flexDirection: 'column',
-                gap: 12,
+                gap: 10,
                 textAlign: 'left',
               }}
             >
@@ -234,35 +242,37 @@ export const WaitingStage: React.FC<WaitingStageProps> = ({
                     display: 'inline-flex',
                     alignItems: 'center',
                     gap: 6,
-                    fontSize: '0.8rem',
+                    fontSize: '0.78rem',
                     fontWeight: 800,
                     color: '#66d8c1',
                     letterSpacing: '0.02em',
                   }}
                 >
-                  <Lock size={14} />
+                  <Lock size={13} />
                   Control de presentación
                 </span>
 
-                {syncConnected && (
-                  <span
-                    style={{
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      gap: 5,
-                      fontSize: '0.72rem',
-                      fontWeight: 700,
-                      color: 'rgba(247, 255, 252, 0.8)',
-                      background: 'rgba(102, 216, 193, 0.14)',
-                      border: '1px solid rgba(102, 216, 193, 0.3)',
-                      padding: '3px 9px',
-                      borderRadius: 999,
-                    }}
-                  >
-                    <Users size={12} color="#66d8c1" />
-                    {connectedCount} {connectedCount === 1 ? 'conectado' : 'conectados'}
-                  </span>
-                )}
+                <span
+                  style={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: 5,
+                    fontSize: '0.7rem',
+                    fontWeight: 700,
+                    color: syncConnected ? 'rgba(247, 255, 252, 0.88)' : 'rgba(247, 255, 252, 0.65)',
+                    background: syncConnected ? 'rgba(102, 216, 193, 0.14)' : 'rgba(255, 255, 255, 0.08)',
+                    border: syncConnected
+                      ? '1px solid rgba(102, 216, 193, 0.35)'
+                      : '1px solid rgba(255, 255, 255, 0.18)',
+                    padding: '3px 9px',
+                    borderRadius: 999,
+                  }}
+                >
+                  <Users size={11} color="#66d8c1" />
+                  {syncConnected
+                    ? `En vivo · ${connectedCount} ${connectedCount === 1 ? 'conectado' : 'conectados'}`
+                    : 'Conectando sala...'}
+                </span>
               </div>
 
               <div style={{ position: 'relative', display: 'flex', alignItems: 'center' }}>
@@ -278,14 +288,14 @@ export const WaitingStage: React.FC<WaitingStageProps> = ({
                   aria-label="Contraseña de presentador"
                   style={{
                     width: '100%',
-                    padding: '12px 44px 12px 14px',
-                    borderRadius: 14,
+                    padding: '11px 42px 11px 13px',
+                    borderRadius: 13,
                     border: error
                       ? '1.5px solid #ff8b8b'
                       : '1px solid rgba(255, 255, 255, 0.25)',
                     background: 'rgba(6, 30, 30, 0.48)',
                     color: '#f7fffc',
-                    fontSize: '0.94rem',
+                    fontSize: '0.92rem',
                     fontWeight: 600,
                     outline: 'none',
                     userSelect: 'text',
@@ -308,7 +318,7 @@ export const WaitingStage: React.FC<WaitingStageProps> = ({
                     padding: 4,
                   }}
                 >
-                  {showPassword ? <EyeOff size={17} /> : <Eye size={17} />}
+                  {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
                 </button>
               </div>
 
@@ -316,7 +326,7 @@ export const WaitingStage: React.FC<WaitingStageProps> = ({
                 <div
                   role="alert"
                   style={{
-                    fontSize: '0.78rem',
+                    fontSize: '0.76rem',
                     fontWeight: 700,
                     color: '#ffb4b4',
                     paddingLeft: 2,
@@ -330,7 +340,7 @@ export const WaitingStage: React.FC<WaitingStageProps> = ({
                 style={{
                   display: 'flex',
                   flexWrap: 'wrap',
-                  gap: 10,
+                  gap: 8,
                   marginTop: 2,
                 }}
               >
@@ -340,25 +350,26 @@ export const WaitingStage: React.FC<WaitingStageProps> = ({
                   whileHover={{ scale: 1.02 }}
                   whileTap={{ scale: 0.97 }}
                   style={{
-                    flex: '1 1 165px',
+                    flex: '1 1 140px',
+                    minWidth: 0,
                     cursor: submitting ? 'wait' : 'pointer',
-                    padding: '12px 20px',
+                    padding: '11px 14px',
                     borderRadius: 999,
                     border: 'none',
                     background: '#66d8c1',
                     color: '#063b3b',
                     fontWeight: 800,
-                    fontSize: '0.92rem',
+                    fontSize: '0.88rem',
                     display: 'inline-flex',
                     alignItems: 'center',
                     justifyContent: 'center',
-                    gap: 8,
+                    gap: 7,
                     boxShadow: '0 10px 26px rgba(102, 216, 193, 0.3)',
                     opacity: submitting && submitting !== 'now' ? 0.65 : 1,
                   }}
                 >
-                  <Play size={16} fill="#063b3b" />
-                  {submitting === 'now' ? 'Verificando...' : 'Iniciar Wrapped'}
+                  <Play size={15} fill="#063b3b" style={{ flexShrink: 0 }} />
+                  <span>{submitting === 'now' ? 'Verificando...' : 'Iniciar Wrapped'}</span>
                 </motion.button>
 
                 <motion.button
@@ -369,13 +380,14 @@ export const WaitingStage: React.FC<WaitingStageProps> = ({
                   onClick={() => void handleAction('countdown')}
                   className="liquid-pill"
                   style={{
-                    flex: '1 1 155px',
+                    flex: '1 1 140px',
+                    minWidth: 0,
                     cursor: submitting ? 'wait' : 'pointer',
-                    padding: '12px 16px',
+                    padding: '11px 14px',
                     borderRadius: 999,
                     color: '#f7fffc',
                     fontWeight: 700,
-                    fontSize: '0.88rem',
+                    fontSize: '0.84rem',
                     display: 'inline-flex',
                     alignItems: 'center',
                     justifyContent: 'center',
@@ -383,26 +395,26 @@ export const WaitingStage: React.FC<WaitingStageProps> = ({
                     opacity: submitting && submitting !== 'countdown' ? 0.65 : 1,
                   }}
                 >
-                  <Timer size={15} />
-                  {submitting === 'countdown' ? 'Verificando...' : 'Cuenta atrás (10s)'}
+                  <Timer size={15} style={{ flexShrink: 0 }} />
+                  <span>{submitting === 'countdown' ? 'Verificando...' : 'Cuenta atrás (10s)'}</span>
                 </motion.button>
               </div>
             </motion.form>
 
             <p
               style={{
-                marginTop: 14,
-                fontSize: '0.78rem',
+                marginTop: 10,
+                fontSize: '0.74rem',
                 color: 'rgba(247, 255, 252, 0.72)',
-                maxWidth: 420,
-                lineHeight: 1.45,
+                maxWidth: 400,
+                lineHeight: 1.4,
                 display: 'inline-flex',
                 alignItems: 'center',
                 justifyContent: 'center',
                 gap: 6,
               }}
             >
-              <Radio size={13} color="#66d8c1" style={{ flexShrink: 0 }} />
+              <Radio size={12} color="#66d8c1" style={{ flexShrink: 0 }} />
               <span>
                 Quien ingrese la contraseña controlará la presentación para todos. Espectadores: solo esperen al inicio.
               </span>
@@ -416,6 +428,7 @@ export const WaitingStage: React.FC<WaitingStageProps> = ({
             exit={{ opacity: 0, scale: 1.18 }}
             transition={{ duration: 0.45 }}
             style={{
+              marginBlock: 'auto',
               display: 'flex',
               flexDirection: 'column',
               alignItems: 'center',
@@ -462,7 +475,7 @@ export const WaitingStage: React.FC<WaitingStageProps> = ({
                   transition={{ duration: 0.42, ease: [0.16, 1, 0.3, 1] }}
                   className="font-display"
                   style={{
-                    fontSize: 'clamp(6rem, 22vw, 12.5rem)',
+                    fontSize: 'clamp(5.5rem, 22vw, 12rem)',
                     fontWeight: 900,
                     lineHeight: 0.9,
                     background: 'linear-gradient(180deg, #ffffff 10%, #66d8c1 65%, #c4a7f5 100%)',
@@ -476,7 +489,7 @@ export const WaitingStage: React.FC<WaitingStageProps> = ({
               </AnimatePresence>
             </div>
 
-            <div style={{ marginTop: 28, opacity: 0.85 }}>
+            <div style={{ marginTop: 24, opacity: 0.85 }}>
               <InnovaLogo variant="light" size="md" />
             </div>
           </motion.div>

@@ -214,7 +214,7 @@ export const SummarySlide: React.FC<SummarySlideProps> = ({
     <div
       className="wrapped-split no-scrollbar"
       data-interactive="true"
-      style={{ position: 'relative', maxHeight: '100%', overflowY: 'auto', paddingBlock: 4 }}
+      style={{ position: 'relative', maxHeight: '100%', overflowY: 'auto', overflowX: 'hidden', padding: '4px 0 14px' }}
     >
 
       {/* Left: Spotify Wrapped 2025 Style Collectible Recap Poster */}
@@ -495,13 +495,14 @@ export const SummarySlide: React.FC<SummarySlideProps> = ({
           })}
         </div>
 
-        <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', marginTop: 4 }}>
+        <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', marginTop: 4, maxWidth: '100%' }}>
           <button
             onClick={handleDownloadCard}
             disabled={downloading}
             style={{
               cursor: 'pointer',
-              padding: '12px 22px',
+              maxWidth: '100%',
+              padding: '11px 18px',
               borderRadius: 999,
               border: 'none',
               background: '#66d8c1',

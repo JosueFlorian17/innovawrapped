@@ -84,9 +84,9 @@ export const ThreeGabrielsSlide: React.FC<ThreeGabrielsSlideProps> = ({ isSober 
         style={{
           display: 'grid',
           gridTemplateColumns: 'repeat(3, minmax(0, 1fr))',
-          gap: 'clamp(12px, 2.8vw, 28px)',
+          gap: 'clamp(10px, 2.5vw, 26px)',
           width: '100%',
-          maxWidth: 780,
+          maxWidth: 'min(760px, 86vh)',
         }}
       >
         {threeGabriels.photos.map((item, idx) => (

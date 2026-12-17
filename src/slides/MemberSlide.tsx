@@ -728,8 +728,8 @@ export const MemberSlide: React.FC<MemberSlideProps> = ({
               animate={{ opacity: 1, scale: 1, y: 0 }}
               transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
               style={{
-                width: 'clamp(165px, 34vw, 228px)',
-                height: 'clamp(165px, 34vw, 228px)',
+                width: 'clamp(118px, min(32vw, 25vh), 220px)',
+                height: 'clamp(118px, min(32vw, 25vh), 220px)',
                 borderRadius: 18,
                 overflow: 'hidden',
                 border: `2px solid ${isSober ? '#66d8c1' : 'rgba(255,255,255,0.34)'}`,
