@@ -86,7 +86,7 @@ export const PaintballHonorSlide: React.FC = () => {
             display: 'inline-flex',
             alignItems: 'center',
             gap: 8,
-            color: '#c4a7f5',
+            color: 'var(--innova-accent)',
             fontWeight: 700,
             fontSize: 'clamp(0.9rem, 1.8vw, 1.1rem)',
           }}
@@ -119,7 +119,7 @@ export const PaintballHonorSlide: React.FC = () => {
               fontSize: 'clamp(2.2rem, 5.6vw, 3.8rem)',
               fontWeight: 900,
               lineHeight: 0.98,
-              color: '#faf7ff',
+              color: 'var(--innova-white)',
             }}
           >
             Dillman
@@ -130,7 +130,7 @@ export const PaintballHonorSlide: React.FC = () => {
               marginTop: 8,
               fontSize: 'clamp(1.1rem, 2.6vw, 1.65rem)',
               fontWeight: 800,
-              color: '#c4a7f5',
+              color: 'var(--innova-accent)',
               lineHeight: 1.2,
             }}
           >

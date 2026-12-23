@@ -15,7 +15,7 @@ export const AmishSlide: React.FC<AmishSlideProps> = ({ isSober = false }) => {
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.5 }}
       >
-        <p style={{ fontSize: 'clamp(0.95rem, 2vw, 1.2rem)', fontWeight: 700, color: '#c4a7f5', marginBottom: 8 }}>
+        <p style={{ fontSize: 'clamp(0.95rem, 2vw, 1.2rem)', fontWeight: 700, color: 'var(--innova-accent)', marginBottom: 8 }}>
           Momentos inolvidables del año
         </p>
         <h2
@@ -24,13 +24,13 @@ export const AmishSlide: React.FC<AmishSlideProps> = ({ isSober = false }) => {
             fontSize: 'clamp(1.9rem, 4.8vw, 3.3rem)',
             fontWeight: 900,
             lineHeight: 1.03,
-            color: '#faf7ff',
+            color: 'var(--innova-white)',
           }}
         >
           Hicimos una sesión de fotos de una{' '}
-          <span style={{ color: '#c4a7f5' }}>familia Amish</span>.
+          <span style={{ color: 'var(--innova-accent)' }}>familia Amish</span>.
         </h2>
-        <p style={{ marginTop: 14, fontSize: '0.96rem', color: 'rgba(247,255,252,0.8)', lineHeight: 1.5 }}>
+        <p style={{ marginTop: 14, fontSize: '0.96rem', color: 'rgba(var(--innova-white-rgb), 0.8)', lineHeight: 1.5 }}>
           Todos de camisa blanca y jean combinados en el laboratorio para inmortalizar el 2026.
         </p>
       </motion.div>
@@ -52,9 +52,9 @@ export const AmishSlide: React.FC<AmishSlideProps> = ({ isSober = false }) => {
             maxHeight: '58vh',
             borderRadius: 22,
             overflow: 'hidden',
-            border: `2.5px solid ${isSober ? '#c4a7f5' : 'rgba(255,255,255,0.4)'}`,
+            border: `2.5px solid ${isSober ? 'var(--innova-accent)' : 'rgba(255,255,255,0.4)'}`,
             boxShadow: '0 24px 56px rgba(0, 0, 0, 0.55)',
-            background: '#170a2e',
+            background: 'var(--innova-deep)',
           }}
         >
           <img

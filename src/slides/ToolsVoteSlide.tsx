@@ -77,15 +77,15 @@ export const ToolsVoteSlide: React.FC<ToolsVoteSlideProps> = ({
     >
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', flexWrap: 'wrap', gap: 10 }}>
         <div>
-          <p style={{ fontSize: 'clamp(0.88rem, 1.8vw, 1.1rem)', fontWeight: 700, color: '#c4a7f5', marginBottom: 4 }}>
+          <p style={{ fontSize: 'clamp(0.88rem, 1.8vw, 1.1rem)', fontWeight: 700, color: 'var(--innova-accent)', marginBottom: 4 }}>
             {revealed ? 'Votación del público vs. realidad' : 'Votación en vivo — ¡Toca para votar!'}
           </p>
           <h2 className="font-display" style={{ fontSize: 'clamp(1.65rem, 4.2vw, 2.85rem)', fontWeight: 900, lineHeight: 1.04 }}>
-            ¿Cuál fue el <span style={{ color: '#c4a7f5' }}>idioma más hablado</span> en 2026?
+            ¿Cuál fue el <span style={{ color: 'var(--innova-accent)' }}>idioma más hablado</span> en 2026?
           </h2>
         </div>
 
-        <div style={{ fontSize: '0.82rem', fontWeight: 700, color: 'rgba(247,255,252,0.75)' }}>
+        <div style={{ fontSize: '0.82rem', fontWeight: 700, color: 'rgba(var(--innova-white-rgb), 0.75)' }}>
           {totalVotes} {totalVotes === 1 ? 'voto' : 'votos'} en sala
         </div>
       </div>
@@ -120,16 +120,16 @@ export const ToolsVoteSlide: React.FC<ToolsVoteSlideProps> = ({
                 padding: 'clamp(8px, 1.3vh, 12px) clamp(12px, 2vw, 16px)',
                 background: isSober
                   ? isRealWinner
-                    ? '#3b1d6e'
-                    : 'rgba(59, 29, 110, 0.55)'
+                    ? 'var(--innova-mid)'
+                    : 'var(--innova-mid-soft)'
                   : isRealWinner
-                  ? 'rgba(196, 167, 245, 0.18)'
+                  ? 'rgba(var(--innova-accent-rgb), 0.18)'
                   : 'rgba(255, 255, 255, 0.08)',
                 border: isRealWinner
-                  ? '2.5px solid #c4a7f5'
+                  ? '2.5px solid var(--innova-accent)'
                   : '1px solid rgba(255, 255, 255, 0.2)',
-                boxShadow: isRealWinner ? '0 0 0 4px rgba(196, 167, 245, 0.24)' : 'none',
-                color: '#faf7ff',
+                boxShadow: isRealWinner ? '0 0 0 4px rgba(var(--innova-accent-rgb), 0.24)' : 'none',
+                color: 'var(--innova-white)',
                 transition: 'border-color 0.3s ease, box-shadow 0.3s ease',
               }}
             >
@@ -142,7 +142,7 @@ export const ToolsVoteSlide: React.FC<ToolsVoteSlideProps> = ({
                     position: 'absolute',
                     inset: -5,
                     borderRadius: 22,
-                    border: '2px dashed #c4a7f5',
+                    border: '2px dashed var(--innova-accent)',
                     pointerEvents: 'none',
                   }}
                 />
@@ -161,8 +161,8 @@ export const ToolsVoteSlide: React.FC<ToolsVoteSlideProps> = ({
                         gap: 4,
                         padding: '3px 10px',
                         borderRadius: 999,
-                        background: '#c4a7f5',
-                        color: '#170a2e',
+                        background: 'var(--innova-accent)',
+                        color: 'var(--innova-deep)',
                         fontSize: '0.72rem',
                         fontWeight: 800,
                       }}
@@ -174,14 +174,14 @@ export const ToolsVoteSlide: React.FC<ToolsVoteSlideProps> = ({
                 </div>
 
                 <div style={{ display: 'flex', alignItems: 'baseline', gap: 12, fontSize: '0.84rem', fontWeight: 700 }}>
-                  <span style={{ color: 'rgba(247,255,252,0.75)' }}>
-                    Votos: <strong style={{ color: '#faf7ff' }}>{votePct}%</strong> ({count})
+                  <span style={{ color: 'rgba(var(--innova-white-rgb), 0.75)' }}>
+                    Votos: <strong style={{ color: 'var(--innova-white)' }}>{votePct}%</strong> ({count})
                   </span>
                   {revealed && (
                     <motion.span
                       initial={{ opacity: 0, x: 8 }}
                       animate={{ opacity: 1, x: 0 }}
-                      style={{ color: '#c4a7f5', fontWeight: 900, fontSize: '0.95rem' }}
+                      style={{ color: 'var(--innova-accent)', fontWeight: 900, fontSize: '0.95rem' }}
                     >
                       Real: {opt.realPct}%
                     </motion.span>
@@ -197,7 +197,7 @@ export const ToolsVoteSlide: React.FC<ToolsVoteSlideProps> = ({
                     style={{
                       height: '100%',
                       borderRadius: 999,
-                      background: 'rgba(247, 255, 252, 0.72)',
+                      background: 'rgba(var(--innova-white-rgb), 0.72)',
                     }}
                   />
                 </div>
@@ -212,10 +212,10 @@ export const ToolsVoteSlide: React.FC<ToolsVoteSlideProps> = ({
                         height: '100%',
                         borderRadius: 999,
                         background: isRealWinner
-                          ? '#c4a7f5'
+                          ? 'var(--innova-accent)'
                           : isSober
-                          ? 'rgba(196, 167, 245, 0.55)'
-                          : 'linear-gradient(90deg, #6d28d9, #f0abfc)',
+                          ? 'rgba(var(--innova-accent-rgb), 0.55)'
+                          : 'linear-gradient(90deg, var(--innova-violet), var(--innova-lavender))',
                       }}
                     />
                   </div>
@@ -223,7 +223,7 @@ export const ToolsVoteSlide: React.FC<ToolsVoteSlideProps> = ({
               </div>
 
               {revealed && (
-                <div style={{ fontSize: '0.73rem', color: 'rgba(247,255,252,0.72)', marginTop: 5 }}>
+                <div style={{ fontSize: '0.73rem', color: 'rgba(var(--innova-white-rgb), 0.72)', marginTop: 5 }}>
                   {opt.realDetail}
                 </div>
               )}
@@ -252,8 +252,8 @@ export const ToolsVoteSlide: React.FC<ToolsVoteSlideProps> = ({
                 padding: '11px 22px',
                 borderRadius: 999,
                 border: 'none',
-                background: canReveal ? '#c4a7f5' : 'rgba(255,255,255,0.16)',
-                color: canReveal ? '#170a2e' : 'rgba(250,247,255,0.65)',
+                background: canReveal ? 'var(--innova-accent)' : 'rgba(255,255,255,0.16)',
+                color: canReveal ? 'var(--innova-deep)' : 'rgba(var(--innova-white-rgb), 0.65)',
                 fontWeight: 800,
                 fontSize: '0.88rem',
                 display: 'inline-flex',
@@ -281,7 +281,7 @@ export const ToolsVoteSlide: React.FC<ToolsVoteSlideProps> = ({
                 cursor: 'pointer',
                 padding: '10px 18px',
                 borderRadius: 999,
-                color: '#faf7ff',
+                color: 'var(--innova-white)',
                 fontWeight: 700,
                 fontSize: '0.84rem',
                 display: 'inline-flex',
@@ -294,7 +294,7 @@ export const ToolsVoteSlide: React.FC<ToolsVoteSlideProps> = ({
             </button>
           )
         ) : (
-          <span style={{ fontSize: '0.82rem', color: '#c4a7f5', fontWeight: 700 }}>
+          <span style={{ fontSize: '0.82rem', color: 'var(--innova-accent)', fontWeight: 700 }}>
             {revealed
               ? 'Resultado revelado por el presentador'
               : totalVotes === 0

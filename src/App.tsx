@@ -8,7 +8,6 @@ import {
   KeyRound,
   Maximize2,
   Minimize2,
-  Palette,
   PartyPopper,
   Radio,
   Volume2,
@@ -18,9 +17,16 @@ import {
 import {
   WrappedArtBackdrop,
   type ArtVariant,
-  type PaletteMode,
 } from './components/WrappedArtBackdrop';
 import { InnovaLogo } from './components/InnovaLogo';
+import { PalettePicker } from './components/PalettePicker';
+import {
+  PALETTES,
+  PaletteContext,
+  getNextPalette,
+  normalizePalette,
+  type PaletteMode,
+} from './theme/palettes';
 import { WRAPPED_DATA } from './data/wrappedData';
 import { WaitingStage } from './slides/WaitingStage';
 import { IntroSlide } from './slides/IntroSlide';
@@ -107,7 +113,7 @@ function createDefaultState(): SyncState {
     countdownEndAt: null,
     countdownRemainingMs: null,
     currentIndex: 0,
-    palette: 'glass',
+    palette: 'purple-glass',
     masterId: null,
     ...createFreshVotes(),
     updatedAt: Date.now(),
@@ -180,7 +186,7 @@ export function App() {
   const [transport, setTransport] = useState<SyncTransport>('detecting');
   const [phase, setPhase] = useState<AppPhase>('waiting');
   const [countdownEndAt, setCountdownEndAt] = useState<number | null>(null);
-  const [palette, setPalette] = useState<PaletteMode>('glass');
+  const [palette, setPalette] = useState<PaletteMode>('purple-glass');
   const [paletteToast, setPaletteToast] = useState<string | null>(null);
   const [secondsLeft, setSecondsLeft] = useState(10);
   const [currentIndex, setCurrentIndex] = useState(0);
@@ -234,7 +240,7 @@ export function App() {
   const clockOffsetRef = useRef(0);
   const hasHydratedRef = useRef(false);
   const prevIndexRef = useRef(0);
-  const prevPaletteRef = useRef<PaletteMode>('glass');
+  const prevPaletteRef = useRef<PaletteMode>('purple-glass');
   const prevCelebrationsRef = useRef(0);
 
   const cloudClientRef = useRef<CloudMqttClient | null>(null);
@@ -245,9 +251,18 @@ export function App() {
   const masterCountdownTimerRef = useRef<number | null>(null);
 
   const currentSlide = slides[Math.max(0, Math.min(slides.length - 1, currentIndex))];
-  const isSober = palette === 'sober';
+  const activePalette = PALETTES[palette] ?? PALETTES['purple-glass'];
+  const isSober = activePalette.isSober;
   const isMaster = masterId !== null && masterId === clientId;
   const canTogglePalette = isMaster || (phase === 'waiting' && masterId === null);
+
+  useEffect(() => {
+    document.documentElement.style.backgroundColor = activePalette.deep;
+    const metaTheme = document.querySelector('meta[name="theme-color"]');
+    if (metaTheme) {
+      metaTheme.setAttribute('content', activePalette.themeColor);
+    }
+  }, [activePalette]);
 
   const showToast = useCallback((message: string) => {
     setPaletteToast(message);
@@ -255,10 +270,9 @@ export function App() {
     toastTimerRef.current = window.setTimeout(() => setPaletteToast(null), 1900);
   }, []);
 
-  const spawnConfettiBurst = useCallback((soberMode: boolean) => {
-    const paletteColors = soberMode
-      ? ['#c4a7f5', '#3b1d6e', '#faf7ff']
-      : ['#c4a7f5', '#8b5cf6', '#f0abfc', '#faf7ff'];
+  const spawnConfettiBurst = useCallback((mode: PaletteMode) => {
+    const def = PALETTES[mode] ?? PALETTES['purple-glass'];
+    const paletteColors = def.isSober ? def.confettiSober : def.confettiGlass;
     const vw = typeof window !== 'undefined' ? window.innerWidth : 1200;
     const vh = typeof window !== 'undefined' ? window.innerHeight : 800;
     const base = Date.now() + Math.floor(Math.random() * 10000);
@@ -292,22 +306,23 @@ export function App() {
       }
 
       const clampedIndex = Math.max(0, Math.min(slides.length - 1, next.currentIndex ?? 0));
+      const normalizedPalette = normalizePalette(next.palette);
 
       if (hasHydratedRef.current) {
         if (next.phase === 'playing' && clampedIndex !== prevIndexRef.current) {
           innovaAudio.playTransition(clampedIndex);
         }
-        if (next.palette !== prevPaletteRef.current) {
-          showToast(next.palette === 'sober' ? 'Paleta Sobria Morada' : 'Paleta Liquid Glass Morado');
+        if (normalizedPalette !== prevPaletteRef.current) {
+          showToast(PALETTES[normalizedPalette].toastLabel);
         }
         if ((next.celebrations ?? 0) > prevCelebrationsRef.current) {
-          spawnConfettiBurst(next.palette === 'sober');
+          spawnConfettiBurst(normalizedPalette);
         }
       }
 
       hasHydratedRef.current = true;
       prevIndexRef.current = clampedIndex;
-      prevPaletteRef.current = next.palette;
+      prevPaletteRef.current = normalizedPalette;
       prevCelebrationsRef.current = next.celebrations ?? 0;
 
       // Resolve clock-skew-proof countdown end time
@@ -322,6 +337,7 @@ export function App() {
 
       cloudStateRef.current = {
         ...next,
+        palette: normalizedPalette,
         currentIndex: clampedIndex,
         countdownEndAt: resolvedCountdownEnd,
       };
@@ -329,7 +345,7 @@ export function App() {
       setPhase(next.phase);
       setCountdownEndAt(resolvedCountdownEnd);
       setCurrentIndex(clampedIndex);
-      setPalette(next.palette);
+      setPalette(normalizedPalette);
       setMasterId(next.masterId ?? null);
       if (updateConnectedCount && typeof next.connectedCount === 'number') {
         setConnectedCount(Math.max(1, next.connectedCount));
@@ -722,7 +738,18 @@ export function App() {
         if (allowed) {
           publishCloudState({
             ...cur,
-            palette: cur.palette === 'glass' ? 'sober' : 'glass',
+            palette: getNextPalette(normalizePalette(cur.palette)),
+          });
+        }
+        return { ok: true };
+      }
+
+      if (type === 'SET_PALETTE') {
+        const allowed = curIsMaster || (cur.phase === 'waiting' && cur.masterId === null);
+        if (allowed && typeof payload.palette === 'string') {
+          publishCloudState({
+            ...cur,
+            palette: normalizePalette(payload.palette),
           });
         }
         return { ok: true };
@@ -802,7 +829,7 @@ export function App() {
         if (curIsMaster) {
           publishCloudState({ ...cur, celebrations: (cur.celebrations ?? 0) + 1 });
         } else {
-          spawnConfettiBurst(cur.palette === 'sober');
+          spawnConfettiBurst(normalizePalette(cur.palette));
           cloudClient?.publish(
             eventsTopic,
             {
@@ -926,6 +953,14 @@ export function App() {
     if (!canTogglePalette) return;
     void dispatchAction({ type: 'TOGGLE_PALETTE' });
   }, [canTogglePalette, dispatchAction]);
+
+  const selectPalette = useCallback(
+    (next: PaletteMode) => {
+      if (!canTogglePalette) return;
+      void dispatchAction({ type: 'SET_PALETTE', palette: next });
+    },
+    [canTogglePalette, dispatchAction]
+  );
 
   const handleReturnToStart = useCallback(() => {
     if (!isMaster) return;
@@ -1311,27 +1346,34 @@ export function App() {
   };
 
   return (
-    <div
-      className={`wrapped-stage ${isSober ? 'theme-sober' : 'theme-glass'}`}
-      onTouchStart={(e) => {
-        if (!isMaster) return;
-        touchStartX.current = e.touches[0].clientX;
-      }}
-      onTouchEnd={(e) => {
-        if (phase !== 'playing' || !isMaster || touchStartX.current === null) return;
-        const delta = e.changedTouches[0].clientX - touchStartX.current;
-        if (Math.abs(delta) > 48) {
-          if (delta < 0) handleNext();
-          else handlePrev();
-        }
-        touchStartX.current = null;
-      }}
-    >
-      <WrappedArtBackdrop
-        variant={activeVariant}
-        palette={palette}
-        accentColor={phase === 'playing' ? currentSlide.accentColor : '#c4a7f5'}
-      />
+    <PaletteContext.Provider value={activePalette}>
+      <div
+        className={`wrapped-stage theme-family-${activePalette.family} ${isSober ? 'theme-sober' : 'theme-glass'}`}
+        onTouchStart={(e) => {
+          if (!isMaster) return;
+          touchStartX.current = e.touches[0].clientX;
+        }}
+        onTouchEnd={(e) => {
+          if (phase !== 'playing' || !isMaster || touchStartX.current === null) return;
+          const delta = e.changedTouches[0].clientX - touchStartX.current;
+          if (Math.abs(delta) > 48) {
+            if (delta < 0) handleNext();
+            else handlePrev();
+          }
+          touchStartX.current = null;
+        }}
+      >
+        <WrappedArtBackdrop
+          variant={activeVariant}
+          palette={palette}
+          accentColor={
+            phase === 'playing'
+              ? currentSlide.id === 'member-gabriel'
+                ? activePalette.teamGabrielAccent
+                : currentSlide.accentColor
+              : activePalette.accent
+          }
+        />
 
       {/* Minimalist Top HUD (guaranteed bounded within viewport on all widths) */}
       <header
@@ -1374,7 +1416,7 @@ export function App() {
                       height: '100%',
                       width: `${widthPct}%`,
                       borderRadius: 999,
-                      background: isSober ? '#c4a7f5' : '#faf7ff',
+                      background: isSober ? 'var(--innova-accent)' : 'var(--innova-white)',
                       transition: 'width 0.25s ease',
                     }}
                   />
@@ -1418,7 +1460,7 @@ export function App() {
                     borderRadius: 999,
                     fontSize: '0.72rem',
                     fontWeight: 800,
-                    color: '#c4a7f5',
+                    color: 'var(--innova-accent)',
                     display: 'inline-flex',
                     alignItems: 'center',
                     gap: 5,
@@ -1438,14 +1480,14 @@ export function App() {
                       borderRadius: 999,
                       fontSize: '0.72rem',
                       fontWeight: 700,
-                      color: 'rgba(250, 247, 255, 0.88)',
+                      color: 'rgba(var(--innova-white-rgb), 0.88)',
                       display: 'inline-flex',
                       alignItems: 'center',
                       gap: 5,
                       flexShrink: 0,
                     }}
                   >
-                    <Radio size={12} color="#c4a7f5" />
+                    <Radio size={12} color="var(--innova-accent)" />
                     <span className="hud-role-label">En vivo</span>
                   </span>
                   <button
@@ -1458,7 +1500,7 @@ export function App() {
                     aria-label="Tomar control como presentador"
                     title="Tomar control como presentador"
                     className="liquid-pill"
-                    style={{ ...hudIconBtnStyle, color: '#faf7ff' }}
+                    style={{ ...hudIconBtnStyle, color: 'var(--innova-white)' }}
                   >
                     <KeyRound size={14} />
                   </button>
@@ -1467,16 +1509,7 @@ export function App() {
             )}
 
             {canTogglePalette && phase !== 'waiting' && (
-              <button
-                type="button"
-                onClick={togglePalette}
-                aria-label="Cambiar paleta de colores"
-                title="Cambiar paleta de colores"
-                className="liquid-pill"
-                style={{ ...hudIconBtnStyle, color: '#c4a7f5' }}
-              >
-                <Palette size={14} />
-              </button>
+              <PalettePicker palette={palette} onSelectPalette={selectPalette} variant="icon" />
             )}
 
             {isMaster && phase === 'playing' && (
@@ -1486,7 +1519,7 @@ export function App() {
                 aria-label="Volver a la pantalla de inicio"
                 title="Volver a la pantalla de inicio"
                 className="liquid-pill"
-                style={{ ...hudIconBtnStyle, color: '#faf7ff' }}
+                style={{ ...hudIconBtnStyle, color: 'var(--innova-white)' }}
               >
                 <Home size={14} />
               </button>
@@ -1496,7 +1529,7 @@ export function App() {
               onClick={toggleSound}
               aria-label={soundEnabled ? 'Silenciar audio' : 'Activar audio'}
               className="liquid-pill"
-              style={{ ...hudIconBtnStyle, color: soundEnabled ? '#c4a7f5' : '#faf7ff' }}
+              style={{ ...hudIconBtnStyle, color: soundEnabled ? 'var(--innova-accent)' : 'var(--innova-white)' }}
             >
               {soundEnabled ? <Volume2 size={14} /> : <VolumeX size={14} />}
             </button>
@@ -1506,7 +1539,7 @@ export function App() {
               aria-label={isFullscreen ? 'Salir de pantalla completa' : 'Pantalla completa'}
               title={isFullscreen ? 'Salir de pantalla completa' : 'Pantalla completa'}
               className="liquid-pill"
-              style={{ ...hudIconBtnStyle, color: isFullscreen ? '#c4a7f5' : '#faf7ff' }}
+              style={{ ...hudIconBtnStyle, color: isFullscreen ? 'var(--innova-accent)' : 'var(--innova-white)' }}
             >
               {isFullscreen ? <Minimize2 size={14} /> : <Maximize2 size={14} />}
             </button>
@@ -1517,31 +1550,40 @@ export function App() {
       {/* Subtle Palette / Status Toast */}
       <AnimatePresence>
         {paletteToast && (
-          <motion.div
-            initial={{ opacity: 0, y: -12 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -12 }}
+          <div
             style={{
               position: 'fixed',
               top: 62,
-              left: '50%',
-              transform: 'translateX(-50%)',
+              left: 0,
+              right: 0,
               zIndex: 60,
-              maxWidth: 'calc(100vw - 24px)',
-              padding: '6px 14px',
-              borderRadius: 999,
-              background: '#c4a7f5',
-              color: '#170a2e',
-              fontSize: '0.75rem',
-              fontWeight: 800,
+              display: 'flex',
+              justifyContent: 'center',
               pointerEvents: 'none',
-              whiteSpace: 'nowrap',
-              overflow: 'hidden',
-              textOverflow: 'ellipsis',
+              paddingInline: 12,
             }}
           >
-            {paletteToast}
-          </motion.div>
+            <motion.div
+              initial={{ opacity: 0, y: -12 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -12 }}
+              style={{
+                maxWidth: '100%',
+                padding: '6px 14px',
+                borderRadius: 999,
+                background: 'var(--innova-accent)',
+                color: 'var(--innova-deep)',
+                fontSize: '0.75rem',
+                fontWeight: 800,
+                pointerEvents: 'none',
+                whiteSpace: 'nowrap',
+                overflow: 'hidden',
+                textOverflow: 'ellipsis',
+              }}
+            >
+              {paletteToast}
+            </motion.div>
+          </div>
         )}
       </AnimatePresence>
 
@@ -1557,7 +1599,7 @@ export function App() {
               position: 'fixed',
               inset: 0,
               zIndex: 70,
-              background: 'rgba(14, 5, 32, 0.74)',
+              background: 'var(--innova-modal-bg)',
               backdropFilter: 'blur(8px)',
               display: 'flex',
               alignItems: 'center',
@@ -1585,7 +1627,7 @@ export function App() {
               }}
             >
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
-                <span style={{ fontWeight: 800, fontSize: '0.9rem', color: '#c4a7f5' }}>
+                <span style={{ fontWeight: 800, fontSize: '0.9rem', color: 'var(--innova-accent)' }}>
                   Tomar control de presentación
                 </span>
                 <button
@@ -1596,7 +1638,7 @@ export function App() {
                     cursor: 'pointer',
                     background: 'transparent',
                     border: 'none',
-                    color: '#faf7ff',
+                    color: 'var(--innova-white)',
                     display: 'flex',
                     flexShrink: 0,
                   }}
@@ -1619,8 +1661,8 @@ export function App() {
                   padding: '11px 14px',
                   borderRadius: 12,
                   border: claimError ? '1.5px solid #ff8b8b' : '1px solid rgba(255,255,255,0.25)',
-                  background: 'rgba(23, 10, 46, 0.55)',
-                  color: '#faf7ff',
+                  background: 'var(--innova-input-bg)',
+                  color: 'var(--innova-white)',
                   fontSize: '0.92rem',
                   fontWeight: 600,
                   outline: 'none',
@@ -1642,8 +1684,8 @@ export function App() {
                   padding: '11px 18px',
                   borderRadius: 999,
                   border: 'none',
-                  background: '#c4a7f5',
-                  color: '#170a2e',
+                  background: 'var(--innova-accent)',
+                  color: 'var(--innova-deep)',
                   fontWeight: 800,
                   fontSize: '0.9rem',
                 }}
@@ -1677,9 +1719,9 @@ export function App() {
               cursor: 'pointer',
               padding: '8px 16px',
               borderRadius: 999,
-              border: '1.5px solid #faf7ff',
-              background: '#c4a7f5',
-              color: '#170a2e',
+              border: '1.5px solid var(--innova-white)',
+              background: 'var(--innova-accent)',
+              color: 'var(--innova-deep)',
               fontSize: '0.78rem',
               fontWeight: 900,
               display: 'inline-flex',
@@ -1701,7 +1743,7 @@ export function App() {
           mode={phase}
           secondsLeft={secondsLeft}
           palette={palette}
-          onTogglePalette={togglePalette}
+          onSelectPalette={selectPalette}
           onStartNow={startNow}
           onStartCountdown={startCountdown}
           onEnterFullscreen={() => {
@@ -1824,7 +1866,7 @@ export function App() {
                   width: 36,
                   height: 36,
                   borderRadius: '50%',
-                  color: '#faf7ff',
+                  color: 'var(--innova-white)',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
@@ -1847,9 +1889,9 @@ export function App() {
                 padding: '8px 15px',
                 borderRadius: 999,
                 border: '1px solid rgba(255,255,255,0.28)',
-                background: isSober ? '#3b1d6e' : 'rgba(196, 167, 245, 0.22)',
+                background: isSober ? 'var(--innova-mid)' : 'rgba(var(--innova-accent-rgb), 0.22)',
                 backdropFilter: isSober ? 'none' : 'blur(14px)',
-                color: '#faf7ff',
+                color: 'var(--innova-white)',
                 fontWeight: 800,
                 fontSize: '0.8rem',
                 display: 'inline-flex',
@@ -1860,7 +1902,7 @@ export function App() {
                 textOverflow: 'ellipsis',
               }}
             >
-              <PartyPopper size={15} color="#c4a7f5" style={{ flexShrink: 0 }} />
+              <PartyPopper size={15} color="var(--innova-accent)" style={{ flexShrink: 0 }} />
               <span>¡Celebrar!{celebrations > 0 ? ` (${celebrations})` : ''}</span>
             </motion.button>
 
@@ -1877,7 +1919,7 @@ export function App() {
                   width: 36,
                   height: 36,
                   borderRadius: '50%',
-                  color: '#faf7ff',
+                  color: 'var(--innova-white)',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
@@ -1891,6 +1933,7 @@ export function App() {
         </>
       )}
     </div>
+    </PaletteContext.Provider>
   );
 }
 

@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import type { MemberMotif, TeamMember } from '../data/wrappedData';
 import { assetUrl } from '../utils/asset';
+import { usePalette } from '../theme/palettes';
 
 interface MemberSlideProps {
   member: TeamMember;
@@ -60,10 +61,11 @@ const IntroEmblem: React.FC<{ kind: IntroKind; color: string; memberId: string }
   color,
   memberId,
 }) => {
+  const palette = usePalette();
   const ringTheme = RING_THEMES[memberId] ?? {
     leftStops: ['#fff7d6', '#f5c96b', '#b88428'] as [string, string, string],
-    rightStops: ['#ffffff', color, '#3b1d6e'] as [string, string, string],
-    gemFill: '#f3e8ff',
+    rightStops: ['#ffffff', color, palette.mid] as [string, string, string],
+    gemFill: palette.family === 'purple' ? '#f3e8ff' : '#e6fffb',
     gemStroke: color,
     sparkle: '#fff7d6',
     backdropLeft: color,
@@ -92,7 +94,7 @@ const IntroEmblem: React.FC<{ kind: IntroKind; color: string; memberId: string }
             <motion.path
               d="M12,96 Q95,18 182,36"
               fill="none"
-              stroke="#c4a7f5"
+              stroke="var(--innova-accent)"
               strokeWidth="3.5"
               strokeDasharray="7 7"
               initial={{ pathLength: 0 }}
@@ -113,7 +115,7 @@ const IntroEmblem: React.FC<{ kind: IntroKind; color: string; memberId: string }
               width: 82,
               height: 'auto',
               pointerEvents: 'none',
-              filter: 'hue-rotate(96deg) saturate(1.15)',
+              filter: palette.planeFilter === 'none' ? undefined : palette.planeFilter,
             }}
           />
         </div>
@@ -205,7 +207,7 @@ const IntroEmblem: React.FC<{ kind: IntroKind; color: string; memberId: string }
           <motion.path
             d="M34,57 L34,86 C34,94 106,94 106,86 L106,57"
             fill="none"
-            stroke="#faf7ff"
+            stroke="var(--innova-white)"
             strokeWidth="5"
             strokeLinecap="round"
             initial={{ pathLength: 0 }}
@@ -243,7 +245,7 @@ const IntroEmblem: React.FC<{ kind: IntroKind; color: string; memberId: string }
           <motion.path
             d="M75,30 C98,18 126,22 136,30 L136,88 C122,80 96,78 75,90 Z"
             fill="none"
-            stroke="#faf7ff"
+            stroke="var(--innova-white)"
             strokeWidth="5"
             strokeLinecap="round"
             strokeLinejoin="round"
@@ -262,7 +264,7 @@ const IntroEmblem: React.FC<{ kind: IntroKind; color: string; memberId: string }
               key={i}
               d={`M15,${36 + i * 20} Q50,${18 + i * 20} 80,${36 + i * 20} T145,${36 + i * 20}`}
               fill="none"
-              stroke={i === 1 ? '#faf7ff' : color}
+              stroke={i === 1 ? 'var(--innova-white)' : color}
               strokeWidth="5"
               strokeLinecap="round"
               initial={{ pathLength: 0 }}
@@ -291,13 +293,14 @@ const MemberBackdropMotif: React.FC<{
   isSober: boolean;
   accent: string;
 }> = ({ motif, memberId, isSober, accent }) => {
+  const palette = usePalette();
   const loveTheme = RING_THEMES[memberId];
   const primary = loveTheme ? loveTheme.backdropLeft : accent;
   const secondary = loveTheme
     ? loveTheme.backdropRight
     : isSober
-    ? '#c4a7f5'
-    : '#f0abfc';
+    ? palette.accent
+    : palette.lavender;
 
   // Flying airplane background for international travelers (Gabriel -> Italy, Yoma -> International Congress)
   if (memberId === 'gabriel' || memberId === 'yoma') {
@@ -320,7 +323,7 @@ const MemberBackdropMotif: React.FC<{
           <path
             d="M-40,390 Q460,90 1040,170"
             fill="none"
-            stroke="#c4a7f5"
+            stroke="var(--innova-accent)"
             strokeWidth="2.5"
             strokeDasharray="10 10"
             opacity="0.7"
@@ -339,7 +342,7 @@ const MemberBackdropMotif: React.FC<{
             position: 'absolute',
             width: 'clamp(70px, 9vw, 110px)',
             height: 'auto',
-            filter: 'hue-rotate(96deg) saturate(1.15)',
+            filter: palette.planeFilter === 'none' ? undefined : palette.planeFilter,
           }}
         />
       </div>
@@ -637,7 +640,9 @@ export const MemberSlide: React.FC<MemberSlideProps> = ({
   isMaster = true,
 }) => {
   const [showIntro, setShowIntro] = useState(true);
-  const accentText = isSober ? '#c4a7f5' : member.accentColor;
+  const palette = usePalette();
+  const memberAccent = member.id === 'gabriel' ? palette.teamGabrielAccent : member.accentColor;
+  const accentText = isSober ? 'var(--innova-accent)' : memberAccent;
   const introKind = getIntroKind(member);
 
   useEffect(() => {
@@ -665,12 +670,12 @@ export const MemberSlide: React.FC<MemberSlideProps> = ({
         motif={member.motif}
         memberId={member.id}
         isSober={isSober}
-        accent={member.accentColor}
+        accent={memberAccent}
       />
 
       <AnimatePresence mode="wait">
         {showIntro ? (
-          <IntroEmblem key={`intro-${member.id}`} kind={introKind} color={member.accentColor} memberId={member.id} />
+          <IntroEmblem key={`intro-${member.id}`} kind={introKind} color={memberAccent} memberId={member.id} />
         ) : (
           <motion.div
             key={`content-${member.id}`}
@@ -694,7 +699,7 @@ export const MemberSlide: React.FC<MemberSlideProps> = ({
                 style={{
                   fontSize: 'clamp(1.1rem, 2.6vw, 1.6rem)',
                   fontWeight: 800,
-                  color: '#c4a7f5',
+                  color: 'var(--innova-accent)',
                   lineHeight: 1.1,
                 }}
               >
@@ -705,7 +710,7 @@ export const MemberSlide: React.FC<MemberSlideProps> = ({
                 style={{
                   fontSize: 'clamp(1.65rem, 4.2vw, 2.6rem)',
                   fontWeight: 900,
-                  color: '#faf7ff',
+                  color: 'var(--innova-white)',
                   lineHeight: 1.1,
                   marginTop: 2,
                 }}
@@ -734,11 +739,11 @@ export const MemberSlide: React.FC<MemberSlideProps> = ({
                 height: 'clamp(118px, min(32vw, 25vh), 220px)',
                 borderRadius: 18,
                 overflow: 'hidden',
-                border: `2px solid ${isSober ? '#c4a7f5' : 'rgba(255,255,255,0.34)'}`,
+                border: `2px solid ${isSober ? 'var(--innova-accent)' : 'rgba(255,255,255,0.34)'}`,
                 boxShadow: isSober
                   ? '0 22px 48px rgba(0, 0, 0, 0.55)'
-                  : `0 24px 55px rgba(0, 0, 0, 0.55), 0 0 42px ${member.accentColor}30`,
-                background: '#170a2e',
+                  : `0 24px 55px rgba(0, 0, 0, 0.55), 0 0 42px ${memberAccent}30`,
+                background: 'var(--innova-deep)',
               }}
             >
               <img
@@ -750,7 +755,7 @@ export const MemberSlide: React.FC<MemberSlideProps> = ({
 
             {/* Bottom Joji-style stacked metrics */}
             <div style={{ maxWidth: 600, paddingInline: 8 }}>
-              <div style={{ fontSize: 'clamp(0.84rem, 1.5vw, 0.96rem)', fontWeight: 600, color: '#c4a7f5' }}>
+              <div style={{ fontSize: 'clamp(0.84rem, 1.5vw, 0.96rem)', fontWeight: 600, color: 'var(--innova-accent)' }}>
                 {member.topMetricLabel}
               </div>
               <div
@@ -770,7 +775,7 @@ export const MemberSlide: React.FC<MemberSlideProps> = ({
                 style={{
                   fontSize: 'clamp(0.76rem, 1.4vw, 0.88rem)',
                   fontWeight: 600,
-                  color: '#c4a7f5',
+                  color: 'var(--innova-accent)',
                   marginTop: 10,
                 }}
               >
@@ -781,7 +786,7 @@ export const MemberSlide: React.FC<MemberSlideProps> = ({
                 style={{
                   fontSize: 'clamp(0.95rem, 2.1vw, 1.28rem)',
                   fontWeight: 900,
-                  color: '#faf7ff',
+                  color: 'var(--innova-white)',
                   lineHeight: 1.22,
                   letterSpacing: '-0.01em',
                   marginTop: 2,
@@ -805,11 +810,12 @@ export const MemberSlide: React.FC<MemberSlideProps> = ({
                 paddingInline: 8,
               }}
             >
-              <span style={{ fontSize: '0.72rem', fontWeight: 800, color: '#c4a7f5', marginRight: 4, flexShrink: 0 }}>
+              <span style={{ fontSize: '0.72rem', fontWeight: 800, color: 'var(--innova-accent)', marginRight: 4, flexShrink: 0 }}>
                 {index + 1}/{allMembers.length}
               </span>
               {allMembers.map((m, mIdx) => {
                 const active = mIdx === index;
+                const dotAccent = m.id === 'gabriel' ? palette.teamGabrielAccent : m.accentColor;
                 return (
                   <button
                     key={m.id}
@@ -825,10 +831,10 @@ export const MemberSlide: React.FC<MemberSlideProps> = ({
                       height: active ? 28 : 20,
                       borderRadius: '50%',
                       overflow: 'hidden',
-                      border: active ? `2.5px solid ${m.accentColor}` : `1.5px solid ${m.accentColor}88`,
+                      border: active ? `2.5px solid ${dotAccent}` : `1.5px solid ${dotAccent}88`,
                       opacity: active ? 1 : 0.5,
                       transition: 'all 0.2s ease',
-                      background: '#170a2e',
+                      background: 'var(--innova-deep)',
                       flexShrink: 0,
                     }}
                   >

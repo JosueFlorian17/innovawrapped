@@ -11,10 +11,10 @@ export const ImpactSlide: React.FC<ImpactSlideProps> = ({ isSober = false }) => 
   const { impact } = WRAPPED_DATA;
 
   const stats = [
-    { value: impact.districts, label: 'distritos amazónicos mapeados', accent: '#c4a7f5' },
-    { value: 4820, label: 'kilómetros de trabajo territorial', suffix: ' km', accent: '#faf7ff' },
-    { value: impact.genomes, label: 'genomas regionales secuenciados', accent: isSober ? '#c4a7f5' : '#f0abfc' },
-    { value: impact.ruralClinics, label: 'postas rurales con IA offline', accent: '#c4a7f5' },
+    { value: impact.districts, label: 'distritos amazónicos mapeados', accent: 'var(--innova-accent)' },
+    { value: 4820, label: 'kilómetros de trabajo territorial', suffix: ' km', accent: 'var(--innova-white)' },
+    { value: impact.genomes, label: 'genomas regionales secuenciados', accent: isSober ? 'var(--innova-accent)' : 'var(--innova-lavender)' },
+    { value: impact.ruralClinics, label: 'postas rurales con IA offline', accent: 'var(--innova-accent)' },
   ];
 
   return (
@@ -31,7 +31,7 @@ export const ImpactSlide: React.FC<ImpactSlideProps> = ({ isSober = false }) => 
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.5 }}
       >
-        <p style={{ fontSize: 'clamp(0.95rem, 2vw, 1.2rem)', fontWeight: 700, color: '#c4a7f5', marginBottom: 6 }}>
+        <p style={{ fontSize: 'clamp(0.95rem, 2vw, 1.2rem)', fontWeight: 700, color: 'var(--innova-accent)', marginBottom: 6 }}>
           No todo ocurrió frente a una pantalla.
         </p>
         <h2
@@ -40,7 +40,7 @@ export const ImpactSlide: React.FC<ImpactSlideProps> = ({ isSober = false }) => 
             fontSize: 'clamp(2rem, 5vw, 3.5rem)',
             fontWeight: 900,
             lineHeight: 1.02,
-            color: '#faf7ff',
+            color: 'var(--innova-white)',
           }}
         >
           Nuestra ciencia cruzó el mapa.
@@ -82,7 +82,7 @@ export const ImpactSlide: React.FC<ImpactSlideProps> = ({ isSober = false }) => 
                 marginTop: 6,
                 fontSize: 'clamp(0.84rem, 1.5vw, 1rem)',
                 fontWeight: 600,
-                color: 'rgba(247, 255, 252, 0.84)',
+                color: 'rgba(var(--innova-white-rgb), 0.84)',
                 lineHeight: 1.35,
               }}
             >

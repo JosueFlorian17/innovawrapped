@@ -51,7 +51,7 @@ export const GrantGuessSlide: React.FC<GrantGuessSlideProps> = ({
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.45 }}
       >
-        <p style={{ fontSize: 'clamp(0.95rem, 2vw, 1.2rem)', fontWeight: 700, color: '#c4a7f5', marginBottom: 8 }}>
+        <p style={{ fontSize: 'clamp(0.95rem, 2vw, 1.2rem)', fontWeight: 700, color: 'var(--innova-accent)', marginBottom: 8 }}>
           Votación en vivo — ¡Toca tu apuesta!
         </p>
         <h2
@@ -63,7 +63,7 @@ export const GrantGuessSlide: React.FC<GrantGuessSlideProps> = ({
             maxWidth: 700,
           }}
         >
-          Postulamos a <span style={{ color: '#c4a7f5' }}>{WRAPPED_DATA.grants.applied} grants</span>.
+          Postulamos a <span style={{ color: 'var(--innova-accent)' }}>{WRAPPED_DATA.grants.applied} grants</span>.
           <br />
           ¿Qué porcentaje crees que ganamos?
         </h2>
@@ -103,17 +103,17 @@ export const GrantGuessSlide: React.FC<GrantGuessSlideProps> = ({
                 padding: 'clamp(12px, 2vh, 20px) 6px',
                 borderRadius: 20,
                 background: isLeading
-                  ? '#c4a7f5'
+                  ? 'var(--innova-accent)'
                   : isSober
-                  ? '#3b1d6e'
+                  ? 'var(--innova-mid)'
                   : 'rgba(255, 255, 255, 0.1)',
                 border: isMyChoice
-                  ? '3px solid #faf7ff'
+                  ? '3px solid var(--innova-white)'
                   : isLeading
-                  ? '2px solid rgba(250, 247, 255, 0.65)'
+                  ? '2px solid rgba(var(--innova-white-rgb), 0.65)'
                   : '1.5px solid rgba(255, 255, 255, 0.24)',
-                boxShadow: isMyChoice ? '0 0 0 4px rgba(196, 167, 245, 0.4)' : 'none',
-                color: isLeading ? '#170a2e' : '#faf7ff',
+                boxShadow: isMyChoice ? '0 0 0 4px rgba(var(--innova-accent-rgb), 0.4)' : 'none',
+                color: isLeading ? 'var(--innova-deep)' : 'var(--innova-white)',
                 display: 'flex',
                 flexDirection: 'column',
                 alignItems: 'center',
@@ -130,8 +130,8 @@ export const GrantGuessSlide: React.FC<GrantGuessSlideProps> = ({
                     top: -10,
                     padding: '2px 8px',
                     borderRadius: 999,
-                    background: '#faf7ff',
-                    color: '#170a2e',
+                    background: 'var(--innova-white)',
+                    color: 'var(--innova-deep)',
                     fontSize: '0.62rem',
                     fontWeight: 900,
                     display: 'inline-flex',
@@ -159,7 +159,7 @@ export const GrantGuessSlide: React.FC<GrantGuessSlideProps> = ({
         })}
       </div>
 
-      <p style={{ fontSize: '0.9rem', color: myVote !== null ? '#c4a7f5' : 'rgba(250,247,255,0.78)', fontWeight: 700 }}>
+      <p style={{ fontSize: '0.9rem', color: myVote !== null ? 'var(--innova-accent)' : 'rgba(var(--innova-white-rgb), 0.78)', fontWeight: 700 }}>
         {myVote !== null
           ? `✓ Votaste por ${myVote}% · ${totalVotes} ${totalVotes === 1 ? 'voto' : 'votos'}`
           : totalVotes > 0

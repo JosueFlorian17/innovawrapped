@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import { Flag, Trophy } from 'lucide-react';
+import { usePalette } from '../theme/palettes';
 
 interface RaceSlideProps {
   mode: 'pillars' | 'quarters';
@@ -9,34 +10,34 @@ interface RaceSlideProps {
 
 const PILLAR_RACE_STAGES = [
   [
-    { name: 'Análisis Espacial', pct: 22, color: '#c4a7f5' },
-    { name: 'Ciencia de Datos', pct: 34, color: '#a855f7' },
-    { name: 'IA en Salud', pct: 18, color: '#f0abfc' },
-    { name: 'Evidencia para el Cambio', pct: 26, color: '#faf7ff' },
+    { name: 'Análisis Espacial', pct: 22, color: 'var(--innova-accent)' },
+    { name: 'Ciencia de Datos', pct: 34, color: 'var(--innova-secondary)' },
+    { name: 'IA en Salud', pct: 18, color: 'var(--innova-lavender)' },
+    { name: 'Evidencia para el Cambio', pct: 26, color: 'var(--innova-white)' },
   ],
   [
-    { name: 'Ciencia de Datos', pct: 52, color: '#a855f7' },
-    { name: 'Análisis Espacial', pct: 48, color: '#c4a7f5' },
-    { name: 'IA en Salud', pct: 44, color: '#f0abfc' },
-    { name: 'Evidencia para el Cambio', pct: 39, color: '#faf7ff' },
+    { name: 'Ciencia de Datos', pct: 52, color: 'var(--innova-secondary)' },
+    { name: 'Análisis Espacial', pct: 48, color: 'var(--innova-accent)' },
+    { name: 'IA en Salud', pct: 44, color: 'var(--innova-lavender)' },
+    { name: 'Evidencia para el Cambio', pct: 39, color: 'var(--innova-white)' },
   ],
   [
-    { name: 'IA en Salud', pct: 71, color: '#f0abfc' },
-    { name: 'Análisis Espacial', pct: 69, color: '#c4a7f5' },
-    { name: 'Ciencia de Datos', pct: 64, color: '#a855f7' },
-    { name: 'Evidencia para el Cambio', pct: 55, color: '#faf7ff' },
+    { name: 'IA en Salud', pct: 71, color: 'var(--innova-lavender)' },
+    { name: 'Análisis Espacial', pct: 69, color: 'var(--innova-accent)' },
+    { name: 'Ciencia de Datos', pct: 64, color: 'var(--innova-secondary)' },
+    { name: 'Evidencia para el Cambio', pct: 55, color: 'var(--innova-white)' },
   ],
   [
-    { name: 'Análisis Espacial', pct: 86, color: '#c4a7f5' },
-    { name: 'IA en Salud', pct: 83, color: '#f0abfc' },
-    { name: 'Ciencia de Datos', pct: 77, color: '#a855f7' },
-    { name: 'Evidencia para el Cambio', pct: 68, color: '#faf7ff' },
+    { name: 'Análisis Espacial', pct: 86, color: 'var(--innova-accent)' },
+    { name: 'IA en Salud', pct: 83, color: 'var(--innova-lavender)' },
+    { name: 'Ciencia de Datos', pct: 77, color: 'var(--innova-secondary)' },
+    { name: 'Evidencia para el Cambio', pct: 68, color: 'var(--innova-white)' },
   ],
   [
-    { name: 'Análisis Espacial', pct: 96, color: '#c4a7f5', tag: '6 papers · 12 distritos' },
-    { name: 'IA en Salud', pct: 91, color: '#f0abfc', tag: '89% precisión · 3 postas' },
-    { name: 'Ciencia de Datos', pct: 86, color: '#a855f7', tag: '450 genomas · 18 modelos' },
-    { name: 'Evidencia para el Cambio', pct: 78, color: '#faf7ff', tag: '6 alianzas · Campus' },
+    { name: 'Análisis Espacial', pct: 96, color: 'var(--innova-accent)', tag: '6 papers · 12 distritos' },
+    { name: 'IA en Salud', pct: 91, color: 'var(--innova-lavender)', tag: '89% precisión · 3 postas' },
+    { name: 'Ciencia de Datos', pct: 86, color: 'var(--innova-secondary)', tag: '450 genomas · 18 modelos' },
+    { name: 'Evidencia para el Cambio', pct: 78, color: 'var(--innova-white)', tag: '6 alianzas · Campus' },
   ],
 ];
 
@@ -49,6 +50,7 @@ const QUARTER_BARS = [
 
 export const RaceSlide: React.FC<RaceSlideProps> = ({ mode, isSober = false }) => {
   const [stage, setStage] = useState(0);
+  const palette = usePalette();
 
   useEffect(() => {
     setStage(0);
@@ -66,11 +68,11 @@ export const RaceSlide: React.FC<RaceSlideProps> = ({ mode, isSober = false }) =
     return (
       <div style={{ width: '100%', display: 'flex', flexDirection: 'column', gap: 'clamp(16px, 3vh, 30px)' }}>
         <div>
-          <p style={{ fontSize: 'clamp(0.92rem, 1.9vw, 1.15rem)', fontWeight: 700, color: '#c4a7f5', marginBottom: 6 }}>
+          <p style={{ fontSize: 'clamp(0.92rem, 1.9vw, 1.15rem)', fontWeight: 700, color: 'var(--innova-accent)', marginBottom: 6 }}>
             Ritmo imparable trimestre a trimestre
           </p>
           <h2 className="font-display" style={{ fontSize: 'clamp(1.85rem, 4.6vw, 3.2rem)', fontWeight: 900, lineHeight: 1.03 }}>
-            Aceleramos hasta el <span style={{ color: '#c4a7f5' }}>gran cierre Q4</span>.
+            Aceleramos hasta el <span style={{ color: 'var(--innova-accent)' }}>gran cierre Q4</span>.
           </h2>
         </div>
 
@@ -88,12 +90,12 @@ export const RaceSlide: React.FC<RaceSlideProps> = ({ mode, isSober = false }) =
           {QUARTER_BARS.map((q, idx) => {
             const isWinner = idx === QUARTER_BARS.length - 1;
             const barColor = isWinner
-              ? '#c4a7f5'
+              ? 'var(--innova-accent)'
               : isSober
-              ? '#3b1d6e'
+              ? 'var(--innova-mid)'
               : idx === 2
-              ? 'linear-gradient(180deg, #f0abfc, #6d28d9)'
-              : 'linear-gradient(180deg, #a855f7, #3b1d6e)';
+              ? `linear-gradient(180deg, ${palette.lavender}, ${palette.violet})`
+              : `linear-gradient(180deg, ${palette.accentSecondary}, ${palette.mid})`;
 
             return (
               <div
@@ -115,13 +117,13 @@ export const RaceSlide: React.FC<RaceSlideProps> = ({ mode, isSober = false }) =
                   style={{
                     fontSize: 'clamp(0.95rem, 2vw, 1.35rem)',
                     fontWeight: 900,
-                    color: isWinner ? '#c4a7f5' : '#faf7ff',
+                    color: isWinner ? 'var(--innova-accent)' : 'var(--innova-white)',
                     display: 'flex',
                     alignItems: 'center',
                     gap: 4,
                   }}
                 >
-                  {isWinner && <Trophy size={16} color="#c4a7f5" />}
+                  {isWinner && <Trophy size={16} color="var(--innova-accent)" />}
                   {q.papers} papers
                 </motion.div>
 
@@ -134,16 +136,16 @@ export const RaceSlide: React.FC<RaceSlideProps> = ({ mode, isSober = false }) =
                     maxWidth: 110,
                     borderRadius: '18px 18px 8px 8px',
                     background: barColor,
-                    border: isWinner ? '2px solid #faf7ff' : '1px solid rgba(255,255,255,0.2)',
-                    boxShadow: isWinner ? '0 0 36px rgba(196, 167, 245, 0.38)' : 'none',
+                    border: isWinner ? '2px solid var(--innova-white)' : '1px solid rgba(255,255,255,0.2)',
+                    boxShadow: isWinner ? '0 0 36px rgba(var(--innova-accent-rgb), 0.38)' : 'none',
                   }}
                 />
 
                 <div style={{ textAlign: 'center' }}>
-                  <div style={{ fontSize: 'clamp(0.72rem, 1.4vw, 0.88rem)', fontWeight: 800, color: '#faf7ff' }}>
+                  <div style={{ fontSize: 'clamp(0.72rem, 1.4vw, 0.88rem)', fontWeight: 800, color: 'var(--innova-white)' }}>
                     {q.label.split(' ')[0]}
                   </div>
-                  <div style={{ fontSize: 'clamp(0.64rem, 1.1vw, 0.75rem)', color: 'rgba(247,255,252,0.68)' }}>
+                  <div style={{ fontSize: 'clamp(0.64rem, 1.1vw, 0.75rem)', color: 'rgba(var(--innova-white-rgb), 0.68)' }}>
                     {q.models} modelos
                   </div>
                 </div>
@@ -161,14 +163,14 @@ export const RaceSlide: React.FC<RaceSlideProps> = ({ mode, isSober = false }) =
     <div style={{ width: '100%', display: 'flex', flexDirection: 'column', gap: 'clamp(16px, 3vh, 28px)' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', flexWrap: 'wrap', gap: 10 }}>
         <div>
-          <p style={{ fontSize: 'clamp(0.9rem, 1.8vw, 1.12rem)', fontWeight: 700, color: '#c4a7f5', marginBottom: 4 }}>
+          <p style={{ fontSize: 'clamp(0.9rem, 1.8vw, 1.12rem)', fontWeight: 700, color: 'var(--innova-accent)', marginBottom: 4 }}>
             La gran carrera de InnovaLab
           </p>
           <h2 className="font-display" style={{ fontSize: 'clamp(1.75rem, 4.4vw, 3rem)', fontWeight: 900, lineHeight: 1.04 }}>
-            4 líneas compitiendo por mayor <span style={{ color: '#c4a7f5' }}>impacto</span>
+            4 líneas compitiendo por mayor <span style={{ color: 'var(--innova-accent)' }}>impacto</span>
           </h2>
         </div>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 6, color: '#c4a7f5', fontSize: '0.8rem', fontWeight: 700 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 6, color: 'var(--innova-accent)', fontSize: '0.8rem', fontWeight: 700 }}>
           <Flag size={16} />
           <span>META 2026</span>
         </div>
@@ -177,7 +179,7 @@ export const RaceSlide: React.FC<RaceSlideProps> = ({ mode, isSober = false }) =
       {/* Animated Overtaking Sprint Track */}
       <div style={{ display: 'flex', flexDirection: 'column', gap: 'clamp(14px, 2.4vh, 22px)', position: 'relative' }}>
         {runners.map((r, idx) => {
-          const barColor = isSober ? '#c4a7f5' : r.color;
+          const barColor = isSober ? 'var(--innova-accent)' : r.color;
           const isLeader = stage === PILLAR_RACE_STAGES.length - 1 && idx === 0;
           return (
             <motion.div
@@ -192,16 +194,16 @@ export const RaceSlide: React.FC<RaceSlideProps> = ({ mode, isSober = false }) =
                   style={{
                     fontSize: 'clamp(0.95rem, 2vw, 1.2rem)',
                     fontWeight: 800,
-                    color: isLeader ? '#c4a7f5' : '#faf7ff',
+                    color: isLeader ? 'var(--innova-accent)' : 'var(--innova-white)',
                     display: 'flex',
                     alignItems: 'center',
                     gap: 8,
                   }}
                 >
-                  {isLeader && <Trophy size={16} color="#c4a7f5" />}
+                  {isLeader && <Trophy size={16} color="var(--innova-accent)" />}
                   {r.name}
                 </span>
-                <span style={{ fontSize: 'clamp(0.72rem, 1.3vw, 0.84rem)', fontWeight: 700, color: 'rgba(247,255,252,0.8)' }}>
+                <span style={{ fontSize: 'clamp(0.72rem, 1.3vw, 0.84rem)', fontWeight: 700, color: 'rgba(var(--innova-white-rgb), 0.8)' }}>
                   {'tag' in r && r.tag ? r.tag : `${r.pct}%`}
                 </span>
               </div>
@@ -233,7 +235,7 @@ export const RaceSlide: React.FC<RaceSlideProps> = ({ mode, isSober = false }) =
                       width: 10,
                       height: 10,
                       borderRadius: '50%',
-                      background: '#170a2e',
+                      background: 'var(--innova-deep)',
                     }}
                   />
                 </motion.div>

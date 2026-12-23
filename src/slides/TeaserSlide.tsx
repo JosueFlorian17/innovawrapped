@@ -18,9 +18,9 @@ export const TeaserSlide: React.FC<TeaserSlideProps> = ({
   styleMode = 'kinetic',
   isSober = false,
 }) => {
-  const c1 = isSober ? '#3b1d6e' : '#8b5cf6';
-  const c2 = isSober ? '#c4a7f5' : '#6d28d9';
-  const c3 = '#c4a7f5';
+  const c1 = isSober ? 'var(--innova-mid)' : 'var(--innova-secondary)';
+  const c2 = isSober ? 'var(--innova-accent)' : 'var(--innova-violet)';
+  const c3 = 'var(--innova-accent)';
 
   return (
     <div
@@ -137,8 +137,8 @@ export const TeaserSlide: React.FC<TeaserSlideProps> = ({
             height: 'clamp(220px, 46vw, 420px)',
             borderRadius: '50%',
             background: isSober
-              ? 'radial-gradient(circle, rgba(196, 167, 245, 0.25) 0%, transparent 70%)'
-              : 'radial-gradient(circle, rgba(196, 167, 245, 0.34) 0%, rgba(109, 40, 217, 0.3) 45%, transparent 72%)',
+              ? 'radial-gradient(circle, rgba(var(--innova-accent-rgb), 0.25) 0%, transparent 70%)'
+              : 'radial-gradient(circle, rgba(var(--innova-accent-rgb), 0.34) 0%, rgba(109, 40, 217, 0.3) 45%, transparent 72%)',
             pointerEvents: 'none',
           }}
         />
@@ -153,7 +153,7 @@ export const TeaserSlide: React.FC<TeaserSlideProps> = ({
             style={{
               fontSize: 'clamp(0.92rem, 2vw, 1.2rem)',
               fontWeight: 600,
-              color: '#c4a7f5',
+              color: 'var(--innova-accent)',
               marginBottom: 10,
             }}
           >
@@ -170,14 +170,14 @@ export const TeaserSlide: React.FC<TeaserSlideProps> = ({
             fontSize: 'clamp(2.1rem, 6.2vw, 4.4rem)',
             fontWeight: 900,
             lineHeight: 1.02,
-            color: '#faf7ff',
+            color: 'var(--innova-white)',
           }}
         >
           {headline}
           {highlight && (
             <>
               {' '}
-              <span style={{ color: '#c4a7f5' }}>{highlight}</span>
+              <span style={{ color: 'var(--innova-accent)' }}>{highlight}</span>
             </>
           )}
         </motion.h2>
@@ -190,7 +190,7 @@ export const TeaserSlide: React.FC<TeaserSlideProps> = ({
             style={{
               marginTop: 14,
               fontSize: 'clamp(0.95rem, 2vw, 1.22rem)',
-              color: 'rgba(250, 247, 255, 0.8)',
+              color: 'rgba(var(--innova-white-rgb), 0.8)',
               fontWeight: 500,
             }}
           >

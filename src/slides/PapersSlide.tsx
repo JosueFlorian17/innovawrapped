@@ -21,7 +21,7 @@ export const PapersSlide: React.FC<PapersSlideProps> = ({ isSober = false }) => 
           style={{
             fontSize: 'clamp(0.95rem, 2vw, 1.25rem)',
             fontWeight: 700,
-            color: '#c4a7f5',
+            color: 'var(--innova-accent)',
             marginBottom: 6,
           }}
         >
@@ -37,7 +37,7 @@ export const PapersSlide: React.FC<PapersSlideProps> = ({ isSober = false }) => 
             fontSize: 'clamp(4.4rem, 14vw, 7.6rem)',
             fontWeight: 900,
             lineHeight: 0.88,
-            color: '#faf7ff',
+            color: 'var(--innova-white)',
           }}
         >
           <AnimatedCounter value={papers.total} duration={1300} />
@@ -53,7 +53,7 @@ export const PapersSlide: React.FC<PapersSlideProps> = ({ isSober = false }) => 
             fontWeight: 800,
             lineHeight: 1.05,
             marginTop: 8,
-            color: '#faf7ff',
+            color: 'var(--innova-white)',
           }}
         >
           papers publicados en {WRAPPED_DATA.year}.
@@ -66,7 +66,7 @@ export const PapersSlide: React.FC<PapersSlideProps> = ({ isSober = false }) => 
           style={{
             marginTop: 12,
             fontSize: 'clamp(0.84rem, 1.5vw, 0.96rem)',
-            color: 'rgba(250, 247, 255, 0.78)',
+            color: 'rgba(var(--innova-white-rgb), 0.78)',
             lineHeight: 1.5,
             maxWidth: 420,
           }}
@@ -104,7 +104,7 @@ export const PapersSlide: React.FC<PapersSlideProps> = ({ isSober = false }) => 
                 fontSize: 'clamp(0.8rem, 1.45vw, 0.92rem)',
                 fontWeight: 700,
                 lineHeight: 1.32,
-                color: '#faf7ff',
+                color: 'var(--innova-white)',
               }}
             >
               {paper.title}
@@ -116,12 +116,12 @@ export const PapersSlide: React.FC<PapersSlideProps> = ({ isSober = false }) => 
                 flexWrap: 'wrap',
                 gap: '4px 10px',
                 fontSize: 'clamp(0.7rem, 1.25vw, 0.78rem)',
-                color: '#c4a7f5',
+                color: 'var(--innova-accent)',
                 fontWeight: 600,
               }}
             >
               <span>{paper.journal}</span>
-              <span style={{ color: isSober ? 'rgba(250,247,255,0.72)' : '#f0abfc' }}>
+              <span style={{ color: isSober ? 'rgba(var(--innova-white-rgb), 0.72)' : 'var(--innova-lavender)' }}>
                 {paper.month}
               </span>
             </div>

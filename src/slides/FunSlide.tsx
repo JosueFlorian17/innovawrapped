@@ -3,6 +3,7 @@ import { motion } from 'framer-motion';
 import { Calendar, Compass, Zap } from 'lucide-react';
 import { AnimatedCounter } from '../components/AnimatedCounter';
 import { WRAPPED_DATA } from '../data/wrappedData';
+import { usePalette } from '../theme/palettes';
 
 export type FunVariant = 'catedrales' | 'tuesdays' | 'field' | 'speed' | 'superlatives';
 
@@ -12,6 +13,7 @@ interface FunSlideProps {
 }
 
 export const FunSlide: React.FC<FunSlideProps> = ({ variant, isSober = false }) => {
+  const palette = usePalette();
   if (variant === 'catedrales') {
     return (
       <div className="wrapped-split">
@@ -19,7 +21,7 @@ export const FunSlide: React.FC<FunSlideProps> = ({ variant, isSober = false }) 
           <motion.div
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
-            style={{ color: '#c4a7f5', fontWeight: 700, fontSize: '0.95rem', marginBottom: 8 }}
+            style={{ color: 'var(--innova-accent)', fontWeight: 700, fontSize: '0.95rem', marginBottom: 8 }}
           >
             Brindis del laboratorio
           </motion.div>
@@ -33,7 +35,7 @@ export const FunSlide: React.FC<FunSlideProps> = ({ variant, isSober = false }) 
               fontSize: 'clamp(4.2rem, 13vw, 7rem)',
               fontWeight: 900,
               lineHeight: 0.9,
-              color: '#faf7ff',
+              color: 'var(--innova-white)',
             }}
           >
             <AnimatedCounter value={30} />
@@ -44,7 +46,7 @@ export const FunSlide: React.FC<FunSlideProps> = ({ variant, isSober = false }) 
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.25 }}
             className="font-display"
-            style={{ fontSize: 'clamp(1.6rem, 4vw, 2.55rem)', fontWeight: 800, color: '#c4a7f5', marginTop: 6 }}
+            style={{ fontSize: 'clamp(1.6rem, 4vw, 2.55rem)', fontWeight: 800, color: 'var(--innova-accent)', marginTop: 6 }}
           >
             catedrales compartidas.
           </motion.h2>
@@ -68,13 +70,13 @@ export const FunSlide: React.FC<FunSlideProps> = ({ variant, isSober = false }) 
               style={{
                 fontSize: 'clamp(1.5rem, 3.6vw, 2.2rem)',
                 fontWeight: 900,
-                color: '#c4a7f5',
+                color: 'var(--innova-accent)',
                 lineHeight: 1,
               }}
             >
               <AnimatedCounter value={300} /> L
             </span>
-            <span style={{ fontSize: 'clamp(0.88rem, 1.8vw, 1.05rem)', fontWeight: 700, color: '#faf7ff' }}>
+            <span style={{ fontSize: 'clamp(0.88rem, 1.8vw, 1.05rem)', fontWeight: 700, color: 'var(--innova-white)' }}>
               de cerveza en total
             </span>
           </motion.div>
@@ -83,7 +85,7 @@ export const FunSlide: React.FC<FunSlideProps> = ({ variant, isSober = false }) 
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ delay: 0.44 }}
-            style={{ marginTop: 14, fontSize: '0.96rem', color: 'rgba(247,255,252,0.8)', lineHeight: 1.5 }}
+            style={{ marginTop: 14, fontSize: '0.96rem', color: 'rgba(var(--innova-white-rgb), 0.8)', lineHeight: 1.5 }}
           >
             300 litros de cerveza y 30 catedrales entre celebraciones de papers, sustentaciones, bodas y cierres de año del equipo.
           </motion.p>
@@ -102,8 +104,8 @@ export const FunSlide: React.FC<FunSlideProps> = ({ variant, isSober = false }) 
                 <path d="M74,26 C57,70 54,112 72,135 C84,151 98,158 110,158 C122,158 136,151 148,135 C166,112 163,70 146,26 Z" />
               </clipPath>
               <linearGradient id="catedralLiquid" x1="0%" y1="0%" x2="0%" y2="100%">
-                <stop offset="0%" stopColor="#c4a7f5" />
-                <stop offset="100%" stopColor={isSober ? '#3b1d6e' : '#8b5cf6'} />
+                <stop offset="0%" stopColor={palette.accent} />
+                <stop offset="100%" stopColor={isSober ? palette.mid : palette.accentSecondary} />
               </linearGradient>
             </defs>
 
@@ -124,7 +126,7 @@ export const FunSlide: React.FC<FunSlideProps> = ({ variant, isSober = false }) 
                   key={bx}
                   cx={bx}
                   r={2.8 + (i % 2) * 1.4}
-                  fill="#faf7ff"
+                  fill="var(--innova-white)"
                   initial={{ cy: 146, opacity: 0 }}
                   animate={{ cy: [145, 76], opacity: [0, 0.85, 0] }}
                   transition={{ duration: 2 + i * 0.35, delay: 0.9 + i * 0.25, repeat: Infinity }}
@@ -135,7 +137,7 @@ export const FunSlide: React.FC<FunSlideProps> = ({ variant, isSober = false }) 
             {/* Graceful Tulip Bowl + Slender Flared Stem + Base */}
             <path
               d="M68,20 C50,70 46,118 68,144 C82,161 98,170 102,190 C105,205 104,238 101,254 C98,266 83,273 62,277 C60,278 60,282 65,283 C95,286 125,286 155,283 C160,282 160,278 158,277 C137,273 122,266 119,254 C116,238 115,205 118,190 C122,170 138,161 152,144 C174,118 170,70 152,20 L143,20 C160,68 163,112 144,136 C132,151 119,156 110,156 C101,156 88,151 76,136 C57,112 60,68 77,20 Z"
-              fill="#faf7ff"
+              fill="var(--innova-white)"
             />
           </svg>
         </motion.div>
@@ -150,7 +152,7 @@ export const FunSlide: React.FC<FunSlideProps> = ({ variant, isSober = false }) 
           <motion.div
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
-            style={{ display: 'inline-flex', alignItems: 'center', gap: 8, color: '#c4a7f5', fontWeight: 700, fontSize: '0.95rem', marginBottom: 8 }}
+            style={{ display: 'inline-flex', alignItems: 'center', gap: 8, color: 'var(--innova-accent)', fontWeight: 700, fontSize: '0.95rem', marginBottom: 8 }}
           >
             <Calendar size={18} />
             <span>Ritual semanal de InnovaLab</span>
@@ -165,7 +167,7 @@ export const FunSlide: React.FC<FunSlideProps> = ({ variant, isSober = false }) 
               fontSize: 'clamp(4.2rem, 13vw, 7rem)',
               fontWeight: 900,
               lineHeight: 0.9,
-              color: '#faf7ff',
+              color: 'var(--innova-white)',
             }}
           >
             ~<AnimatedCounter value={45} />
@@ -176,7 +178,7 @@ export const FunSlide: React.FC<FunSlideProps> = ({ variant, isSober = false }) 
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.25 }}
             className="font-display"
-            style={{ fontSize: 'clamp(1.6rem, 4vw, 2.5rem)', fontWeight: 800, color: '#c4a7f5', marginTop: 6 }}
+            style={{ fontSize: 'clamp(1.6rem, 4vw, 2.5rem)', fontWeight: 800, color: 'var(--innova-accent)', marginTop: 6 }}
           >
             reuniones de los martes.
           </motion.h2>
@@ -185,7 +187,7 @@ export const FunSlide: React.FC<FunSlideProps> = ({ variant, isSober = false }) 
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ delay: 0.38 }}
-            style={{ marginTop: 14, fontSize: '0.96rem', color: 'rgba(247,255,252,0.8)', lineHeight: 1.5 }}
+            style={{ marginTop: 14, fontSize: '0.96rem', color: 'rgba(var(--innova-white-rgb), 0.8)', lineHeight: 1.5 }}
           >
             Cada martes alineando avances, discutiendo papers, preparando grants y celebrando hitos del equipo.
           </motion.p>
@@ -211,8 +213,8 @@ export const FunSlide: React.FC<FunSlideProps> = ({ variant, isSober = false }) 
                 width: 'clamp(18px, 3vw, 26px)',
                 height: 'clamp(18px, 3vw, 26px)',
                 borderRadius: 6,
-                background: i % 5 === 4 ? '#c4a7f5' : isSober ? '#3b1d6e' : 'rgba(255,255,255,0.22)',
-                border: '1px solid rgba(196, 167, 245, 0.4)',
+                background: i % 5 === 4 ? 'var(--innova-accent)' : isSober ? 'var(--innova-mid)' : 'rgba(255,255,255,0.22)',
+                border: '1px solid rgba(var(--innova-accent-rgb), 0.4)',
               }}
             />
           ))}
@@ -247,25 +249,25 @@ export const FunSlide: React.FC<FunSlideProps> = ({ variant, isSober = false }) 
               width: 'clamp(160px, 34vw, 280px)',
               height: 'clamp(160px, 34vw, 280px)',
               borderRadius: '50%',
-              border: '2px solid #c4a7f5',
+              border: '2px solid var(--innova-accent)',
               pointerEvents: 'none',
             }}
           />
         ))}
 
         <div style={{ position: 'relative', zIndex: 2, maxWidth: 640 }}>
-          <div style={{ display: 'inline-flex', alignItems: 'center', gap: 8, color: '#c4a7f5', fontWeight: 700, marginBottom: 10 }}>
+          <div style={{ display: 'inline-flex', alignItems: 'center', gap: 8, color: 'var(--innova-accent)', fontWeight: 700, marginBottom: 10 }}>
             <Compass size={18} />
             <span>Modo Todo Terreno</span>
           </div>
 
           <h2 className="font-display" style={{ fontSize: 'clamp(2rem, 5.5vw, 3.8rem)', fontWeight: 900, lineHeight: 1.02 }}>
-            <span style={{ color: '#c4a7f5' }}>14 expediciones</span> de campo.
+            <span style={{ color: 'var(--innova-accent)' }}>14 expediciones</span> de campo.
             <br />
             38 días bajo lluvia amazónica.
           </h2>
 
-          <p style={{ marginTop: 14, fontSize: 'clamp(1rem, 2.2vw, 1.35rem)', fontWeight: 700, color: isSober ? '#c4a7f5' : '#f0abfc' }}>
+          <p style={{ marginTop: 14, fontSize: 'clamp(1rem, 2.2vw, 1.35rem)', fontWeight: 700, color: isSober ? 'var(--innova-accent)' : 'var(--innova-lavender)' }}>
             Y 0 excusas para frenar.
           </p>
         </div>
@@ -277,15 +279,15 @@ export const FunSlide: React.FC<FunSlideProps> = ({ variant, isSober = false }) 
     return (
       <div style={{ width: '100%', display: 'flex', flexDirection: 'column', gap: 'clamp(18px, 3.2vh, 32px)' }}>
         <div>
-          <div style={{ display: 'inline-flex', alignItems: 'center', gap: 8, color: '#c4a7f5', fontWeight: 700, marginBottom: 6 }}>
+          <div style={{ display: 'inline-flex', alignItems: 'center', gap: 8, color: 'var(--innova-accent)', fontWeight: 700, marginBottom: 6 }}>
             <Zap size={18} />
             <span>Velocidad récord</span>
           </div>
           <h2 className="font-display" style={{ fontSize: 'clamp(1.85rem, 4.6vw, 3.3rem)', fontWeight: 900, lineHeight: 1.03 }}>
-            Pasamos de <span style={{ color: 'rgba(250,247,255,0.55)' }}>6 días</span> a{' '}
-            <span style={{ color: '#c4a7f5' }}>4 horas</span>.
+            Pasamos de <span style={{ color: 'rgba(var(--innova-white-rgb), 0.55)' }}>6 días</span> a{' '}
+            <span style={{ color: 'var(--innova-accent)' }}>4 horas</span>.
           </h2>
-          <p style={{ marginTop: 6, fontSize: '0.94rem', color: 'rgba(247,255,252,0.78)' }}>
+          <p style={{ marginTop: 6, fontSize: '0.94rem', color: 'rgba(var(--innova-white-rgb), 0.78)' }}>
             Así corrió nuestro nuevo pipeline automatizado de análisis genómico:
           </p>
         </div>
@@ -294,23 +296,23 @@ export const FunSlide: React.FC<FunSlideProps> = ({ variant, isSober = false }) 
         <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
           <div>
             <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.88rem', fontWeight: 700, marginBottom: 8 }}>
-              <span style={{ color: 'rgba(247,255,252,0.65)' }}>Proceso tradicional</span>
-              <span style={{ color: 'rgba(247,255,252,0.65)' }}>144 horas</span>
+              <span style={{ color: 'rgba(var(--innova-white-rgb), 0.65)' }}>Proceso tradicional</span>
+              <span style={{ color: 'rgba(var(--innova-white-rgb), 0.65)' }}>144 horas</span>
             </div>
             <div style={{ height: 18, borderRadius: 999, background: 'rgba(255,255,255,0.12)', overflow: 'hidden' }}>
               <motion.div
                 initial={{ width: 0 }}
                 animate={{ width: '100%' }}
                 transition={{ duration: 3.2, ease: 'linear' }}
-                style={{ height: '100%', borderRadius: 999, background: 'rgba(247,255,252,0.45)' }}
+                style={{ height: '100%', borderRadius: 999, background: 'rgba(var(--innova-white-rgb), 0.45)' }}
               />
             </div>
           </div>
 
           <div>
             <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.92rem', fontWeight: 800, marginBottom: 8 }}>
-              <span style={{ color: '#c4a7f5' }}>Pipeline InnovaLab 2026</span>
-              <span style={{ color: '#c4a7f5' }}>4 horas · 36× más rápido</span>
+              <span style={{ color: 'var(--innova-accent)' }}>Pipeline InnovaLab 2026</span>
+              <span style={{ color: 'var(--innova-accent)' }}>4 horas · 36× más rápido</span>
             </div>
             <div style={{ height: 18, borderRadius: 999, background: 'rgba(255,255,255,0.12)', overflow: 'hidden' }}>
               <motion.div
@@ -320,7 +322,7 @@ export const FunSlide: React.FC<FunSlideProps> = ({ variant, isSober = false }) 
                 style={{
                   height: '100%',
                   borderRadius: 999,
-                  background: isSober ? '#c4a7f5' : 'linear-gradient(90deg, #8b5cf6, #e0aaff)',
+                  background: isSober ? 'var(--innova-accent)' : 'linear-gradient(90deg, var(--innova-secondary), var(--innova-lavender-soft))',
                 }}
               />
             </div>
@@ -343,11 +345,11 @@ export const FunSlide: React.FC<FunSlideProps> = ({ variant, isSober = false }) 
   return (
     <div style={{ width: '100%', display: 'flex', flexDirection: 'column', gap: 'clamp(14px, 2.6vh, 24px)' }}>
       <div>
-        <p style={{ fontSize: '0.92rem', fontWeight: 700, color: '#c4a7f5', marginBottom: 4 }}>
+        <p style={{ fontSize: '0.92rem', fontWeight: 700, color: 'var(--innova-accent)', marginBottom: 4 }}>
           Antes de cerrar el año...
         </p>
         <h2 className="font-display" style={{ fontSize: 'clamp(1.75rem, 4.2vw, 2.9rem)', fontWeight: 900, lineHeight: 1.05 }}>
-          Premios extraoficiales del <span style={{ color: '#c4a7f5' }}>Lab</span>
+          Premios extraoficiales del <span style={{ color: 'var(--innova-accent)' }}>Lab</span>
         </h2>
       </div>
 
@@ -384,15 +386,15 @@ export const FunSlide: React.FC<FunSlideProps> = ({ variant, isSober = false }) 
                 height: 44,
                 borderRadius: '50%',
                 objectFit: 'cover',
-                border: '2px solid #c4a7f5',
+                border: '2px solid var(--innova-accent)',
                 flexShrink: 0,
               }}
             />
             <div>
-              <div className="font-display" style={{ fontSize: '0.95rem', fontWeight: 800, color: '#c4a7f5' }}>
+              <div className="font-display" style={{ fontSize: '0.95rem', fontWeight: 800, color: 'var(--innova-accent)' }}>
                 {item.title}
               </div>
-              <div style={{ fontSize: '0.78rem', color: 'rgba(247,255,252,0.82)', fontWeight: 600 }}>
+              <div style={{ fontSize: '0.78rem', color: 'rgba(var(--innova-white-rgb), 0.82)', fontWeight: 600 }}>
                 {item.member.name}
               </div>
             </div>

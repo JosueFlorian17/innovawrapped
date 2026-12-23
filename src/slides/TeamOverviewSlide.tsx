@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { motion } from 'framer-motion';
 import { WRAPPED_DATA, type TeamMember } from '../data/wrappedData';
 import { assetUrl } from '../utils/asset';
+import { usePalette } from '../theme/palettes';
 
 interface TeamOverviewSlideProps {
   onSelectMember: (memberIdx: number) => void;
@@ -15,6 +16,8 @@ export const TeamOverviewSlide: React.FC<TeamOverviewSlideProps> = ({
   isMaster = true,
 }) => {
   const [pausedScroll, setPausedScroll] = useState(false);
+  const palette = usePalette();
+  const isPurple = palette.family === 'purple';
 
   const indexedMembers = WRAPPED_DATA.team.map((m, idx) => ({ member: m, idx }));
   const row1 = indexedMembers.slice(0, 9);
@@ -38,7 +41,7 @@ export const TeamOverviewSlide: React.FC<TeamOverviewSlideProps> = ({
           flexDirection: 'column',
           alignItems: 'center',
           gap: 7,
-          color: '#faf7ff',
+          color: 'var(--innova-white)',
           width: 'clamp(92px, 14vw, 132px)',
           flexShrink: 0,
         }}
@@ -50,11 +53,13 @@ export const TeamOverviewSlide: React.FC<TeamOverviewSlideProps> = ({
             borderRadius: '50%',
             padding: 3.5,
             background: isSober
-              ? member.accentColor
-              : `linear-gradient(135deg, ${member.accentColor}, #ffffff)`,
+              ? member.id === 'gabriel'
+                ? palette.teamGabrielAccent
+                : member.accentColor
+              : `linear-gradient(135deg, ${member.id === 'gabriel' ? palette.teamGabrielAccent : member.accentColor}, #ffffff)`,
             boxShadow: isSober
-              ? `0 12px 26px rgba(0,0,0,0.45), 0 0 18px ${member.accentColor}45`
-              : `0 12px 32px rgba(0,0,0,0.48), 0 0 24px ${member.accentColor}50`,
+              ? `0 12px 26px rgba(0,0,0,0.45), 0 0 18px ${member.id === 'gabriel' ? palette.teamGabrielAccent : member.accentColor}45`
+              : `0 12px 32px rgba(0,0,0,0.48), 0 0 24px ${member.id === 'gabriel' ? palette.teamGabrielAccent : member.accentColor}50`,
           }}
         >
           <div
@@ -63,7 +68,7 @@ export const TeamOverviewSlide: React.FC<TeamOverviewSlideProps> = ({
               height: '100%',
               borderRadius: '50%',
               overflow: 'hidden',
-              background: '#170a2e',
+              background: 'var(--innova-deep)',
             }}
           >
             <img
@@ -91,7 +96,7 @@ export const TeamOverviewSlide: React.FC<TeamOverviewSlideProps> = ({
           <div
             style={{
               fontSize: 'clamp(0.62rem, 1vw, 0.72rem)',
-              color: '#c4a7f5',
+              color: 'var(--innova-accent)',
               fontWeight: 600,
               marginTop: 2,
               whiteSpace: 'nowrap',
@@ -146,8 +151,12 @@ export const TeamOverviewSlide: React.FC<TeamOverviewSlideProps> = ({
             position: 'absolute',
             inset: 0,
             background: isSober
-              ? 'linear-gradient(180deg, rgba(23,10,46,0.72) 0%, rgba(23,10,46,0.86) 100%)'
-              : 'linear-gradient(160deg, rgba(23,10,46,0.62) 0%, rgba(59,29,110,0.64) 55%, rgba(109,40,217,0.66) 100%)',
+              ? isPurple
+                ? 'linear-gradient(180deg, rgba(23,10,46,0.72) 0%, rgba(23,10,46,0.86) 100%)'
+                : 'linear-gradient(180deg, rgba(6,59,59,0.68) 0%, rgba(6,59,59,0.82) 100%)'
+              : isPurple
+              ? 'linear-gradient(160deg, rgba(23,10,46,0.62) 0%, rgba(59,29,110,0.64) 55%, rgba(109,40,217,0.66) 100%)'
+              : 'linear-gradient(160deg, rgba(9,60,54,0.58) 0%, rgba(38,57,84,0.62) 55%, rgba(98,70,131,0.65) 100%)',
           }}
         />
       </motion.div>
@@ -161,7 +170,7 @@ export const TeamOverviewSlide: React.FC<TeamOverviewSlideProps> = ({
           style={{
             fontSize: 'clamp(0.9rem, 1.9vw, 1.15rem)',
             fontWeight: 700,
-            color: '#c4a7f5',
+            color: 'var(--innova-accent)',
             marginBottom: 4,
           }}
         >
@@ -177,11 +186,11 @@ export const TeamOverviewSlide: React.FC<TeamOverviewSlideProps> = ({
             fontSize: 'clamp(1.85rem, 4.8vw, 3.2rem)',
             fontWeight: 900,
             lineHeight: 1.02,
-            color: '#faf7ff',
+            color: 'var(--innova-white)',
             marginBottom: 'clamp(16px, 3vh, 28px)',
           }}
         >
-          Conoce al equipo <span style={{ color: '#c4a7f5' }}>InnovaLab</span>
+          Conoce al equipo <span style={{ color: 'var(--innova-accent)' }}>InnovaLab</span>
         </motion.h2>
 
         {/* Auto-scrolling 2-row showcase of all 18 circular portraits */}

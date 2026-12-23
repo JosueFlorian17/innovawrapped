@@ -2,6 +2,7 @@ import React from 'react';
 import { motion } from 'framer-motion';
 import { AnimatedCounter } from '../components/AnimatedCounter';
 import { WRAPPED_DATA } from '../data/wrappedData';
+import { usePalette } from '../theme/palettes';
 
 interface PersonalitySlideProps {
   isSober?: boolean;
@@ -9,10 +10,16 @@ interface PersonalitySlideProps {
 
 export const PersonalitySlide: React.FC<PersonalitySlideProps> = ({ isSober = false }) => {
   const { personality, grants } = WRAPPED_DATA;
+  const palette = usePalette();
+  const isPurple = palette.family === 'purple';
 
-  const backCard1 = isSober ? '#3b1d6e' : '#6d28d9';
-  const backCard2 = isSober ? '#c4a7f5' : '#a855f7';
-  const mainCardBg = isSober ? '#3b1d6e' : 'linear-gradient(155deg, rgba(76, 29, 149, 0.88) 0%, rgba(36, 15, 74, 0.92) 100%)';
+  const backCard1 = isSober ? palette.mid : palette.violet;
+  const backCard2 = isSober ? palette.accent : isPurple ? '#a855f7' : palette.accentSecondary;
+  const mainCardBg = isSober
+    ? palette.mid
+    : isPurple
+    ? 'linear-gradient(155deg, rgba(76, 29, 149, 0.88) 0%, rgba(36, 15, 74, 0.92) 100%)'
+    : 'linear-gradient(155deg, rgba(38, 57, 84, 0.9) 0%, rgba(9, 60, 54, 0.9) 100%)';
 
   return (
     <div className="wrapped-split">
@@ -25,7 +32,7 @@ export const PersonalitySlide: React.FC<PersonalitySlideProps> = ({ isSober = fa
           style={{
             fontSize: 'clamp(1.1rem, 2.4vw, 1.55rem)',
             fontWeight: 800,
-            color: '#faf7ff',
+            color: 'var(--innova-white)',
             marginBottom: 14,
           }}
         >
@@ -88,8 +95,8 @@ export const PersonalitySlide: React.FC<PersonalitySlideProps> = ({ isSober = fa
             >
               <defs>
                 <linearGradient id="starGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                  <stop offset="0%" stopColor="#c4a7f5" />
-                  <stop offset="100%" stopColor={isSober ? '#170a2e' : '#f0abfc'} />
+                  <stop offset="0%" stopColor={palette.accent} />
+                  <stop offset="100%" stopColor={isSober ? palette.deep : palette.lavender} />
                 </linearGradient>
               </defs>
               {Array.from({ length: 16 }).map((_, i) => (
@@ -101,13 +108,13 @@ export const PersonalitySlide: React.FC<PersonalitySlideProps> = ({ isSober = fa
                   transform={`rotate(${i * 22.5} 90 90)`}
                 />
               ))}
-              <circle cx="90" cy="90" r="16" fill="#faf7ff" />
+              <circle cx="90" cy="90" r="16" fill={palette.white} />
             </motion.svg>
 
-            <h3 className="font-display" style={{ fontSize: 'clamp(1.2rem, 2.4vw, 1.55rem)', fontWeight: 900, color: '#faf7ff' }}>
+            <h3 className="font-display" style={{ fontSize: 'clamp(1.2rem, 2.4vw, 1.55rem)', fontWeight: 900, color: 'var(--innova-white)' }}>
               {personality.title}
             </h3>
-            <p style={{ fontSize: '0.78rem', color: 'rgba(250, 247, 255, 0.84)', marginTop: 6, lineHeight: 1.45 }}>
+            <p style={{ fontSize: '0.78rem', color: 'rgba(var(--innova-white-rgb), 0.84)', marginTop: 6, lineHeight: 1.45 }}>
               {personality.description}
             </p>
 
@@ -117,8 +124,8 @@ export const PersonalitySlide: React.FC<PersonalitySlideProps> = ({ isSober = fa
                 marginTop: 12,
                 padding: '4px 14px',
                 borderRadius: 999,
-                background: '#c4a7f5',
-                color: '#170a2e',
+                background: 'var(--innova-accent)',
+                color: 'var(--innova-deep)',
                 fontWeight: 800,
                 fontSize: '0.72rem',
                 letterSpacing: '0.1em',
@@ -136,7 +143,7 @@ export const PersonalitySlide: React.FC<PersonalitySlideProps> = ({ isSober = fa
         animate={{ opacity: 1, x: 0 }}
         transition={{ delay: 0.26, duration: 0.55 }}
       >
-        <p style={{ fontSize: 'clamp(0.9rem, 1.8vw, 1.12rem)', fontWeight: 700, color: '#c4a7f5' }}>
+        <p style={{ fontSize: 'clamp(0.9rem, 1.8vw, 1.12rem)', fontWeight: 700, color: 'var(--innova-accent)' }}>
           Si algo definió nuestro ritmo este año...
         </p>
 
@@ -146,7 +153,7 @@ export const PersonalitySlide: React.FC<PersonalitySlideProps> = ({ isSober = fa
             fontSize: 'clamp(3.8rem, 10vw, 6.2rem)',
             fontWeight: 900,
             lineHeight: 0.9,
-            color: '#faf7ff',
+            color: 'var(--innova-white)',
             marginTop: 10,
           }}
         >
@@ -158,14 +165,14 @@ export const PersonalitySlide: React.FC<PersonalitySlideProps> = ({ isSober = fa
           style={{
             fontSize: 'clamp(1.35rem, 3vw, 2rem)',
             fontWeight: 800,
-            color: '#c4a7f5',
+            color: 'var(--innova-accent)',
             marginTop: 4,
           }}
         >
           grants buscados y enviados
         </h3>
 
-        <p style={{ marginTop: 12, fontSize: '0.92rem', color: 'rgba(247,255,252,0.8)', lineHeight: 1.5, maxWidth: 420 }}>
+        <p style={{ marginTop: 12, fontSize: '0.92rem', color: 'rgba(var(--innova-white-rgb), 0.8)', lineHeight: 1.5, maxWidth: 420 }}>
           Entre convocatorias, presupuestos, cartas de apoyo y envíos contra reloj: buscar financiamiento y postular sin miedo ya es parte de nuestro ADN.
         </p>
       </motion.div>

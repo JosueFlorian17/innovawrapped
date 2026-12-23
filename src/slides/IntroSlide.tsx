@@ -40,17 +40,17 @@ export const IntroSlide: React.FC<IntroSlideProps> = ({ isSober = false }) => {
             fontWeight: 900,
             lineHeight: 0.92,
             letterSpacing: '-0.04em',
-            color: '#faf7ff',
+            color: 'var(--innova-white)',
           }}
         >
           {WRAPPED_DATA.year}
           <br />
           {isSober ? (
-            <span style={{ color: '#c4a7f5' }}>Wrapped</span>
+            <span style={{ color: 'var(--innova-accent)' }}>Wrapped</span>
           ) : (
             <span
               style={{
-                background: 'linear-gradient(95deg, #e0aaff 0%, #c4a7f5 50%, #f0abfc 100%)',
+                background: 'linear-gradient(95deg, var(--innova-lavender-soft) 0%, var(--innova-accent) 50%, var(--innova-lavender) 100%)',
                 WebkitBackgroundClip: 'text',
                 WebkitTextFillColor: 'transparent',
               }}
@@ -68,7 +68,7 @@ export const IntroSlide: React.FC<IntroSlideProps> = ({ isSober = false }) => {
             marginTop: 18,
             fontSize: 'clamp(0.95rem, 2.2vw, 1.28rem)',
             lineHeight: 1.5,
-            color: 'rgba(250, 247, 255, 0.84)',
+            color: 'rgba(var(--innova-white-rgb), 0.84)',
             maxWidth: 520,
             marginInline: 'auto',
           }}
@@ -98,7 +98,7 @@ export const IntroSlide: React.FC<IntroSlideProps> = ({ isSober = false }) => {
               borderRadius: 999,
               fontSize: 'clamp(0.72rem, 1.5vw, 0.84rem)',
               fontWeight: 600,
-              color: '#faf7ff',
+              color: 'var(--innova-white)',
             }}
           >
             {p.label}

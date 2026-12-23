@@ -2,6 +2,7 @@ import React from 'react';
 import { motion } from 'framer-motion';
 import { Palette, Sparkles } from 'lucide-react';
 import { WRAPPED_DATA } from '../data/wrappedData';
+import { usePalette } from '../theme/palettes';
 
 interface CoresSlideProps {
   isSober?: boolean;
@@ -9,6 +10,8 @@ interface CoresSlideProps {
 
 export const CoresSlide: React.FC<CoresSlideProps> = ({ isSober = false }) => {
   const { coreDesign } = WRAPPED_DATA;
+  const palette = usePalette();
+  const isPurple = palette.family === 'purple';
 
   return (
     <div
@@ -35,7 +38,7 @@ export const CoresSlide: React.FC<CoresSlideProps> = ({ isSober = false }) => {
             gap: 8,
             padding: '7px 16px',
             borderRadius: 999,
-            color: '#c4a7f5',
+            color: 'var(--innova-accent)',
             fontSize: 'clamp(0.78rem, 1.5vw, 0.92rem)',
             fontWeight: 800,
             letterSpacing: '0.04em',
@@ -57,7 +60,7 @@ export const CoresSlide: React.FC<CoresSlideProps> = ({ isSober = false }) => {
             fontSize: 'clamp(2.1rem, 5.8vw, 4rem)',
             fontWeight: 900,
             lineHeight: 1.03,
-            color: '#faf7ff',
+            color: 'var(--innova-white)',
             maxWidth: 760,
           }}
         >
@@ -65,9 +68,11 @@ export const CoresSlide: React.FC<CoresSlideProps> = ({ isSober = false }) => {
           <span
             style={
               isSober
-                ? { color: '#c4a7f5' }
+                ? { color: 'var(--innova-accent)' }
                 : {
-                    background: 'linear-gradient(95deg, #c4a7f5 0%, #f0abfc 52%, #e0aaff 100%)',
+                    background: isPurple
+                      ? 'linear-gradient(95deg, #c4a7f5 0%, #f0abfc 52%, #e0aaff 100%)'
+                      : 'linear-gradient(95deg, #66d8c1 0%, #f472b6 52%, #fbbf24 100%)',
                     WebkitBackgroundClip: 'text',
                     WebkitTextFillColor: 'transparent',
                   }
@@ -120,7 +125,7 @@ export const CoresSlide: React.FC<CoresSlideProps> = ({ isSober = false }) => {
                   height: '100%',
                   borderRadius: '50%',
                   overflow: 'hidden',
-                  background: '#170a2e',
+                  background: 'var(--innova-deep)',
                 }}
               >
                 <img
@@ -141,7 +146,7 @@ export const CoresSlide: React.FC<CoresSlideProps> = ({ isSober = false }) => {
               style={{
                 fontSize: 'clamp(1.05rem, 2.5vw, 1.55rem)',
                 fontWeight: 900,
-                color: '#faf7ff',
+                color: 'var(--innova-white)',
                 letterSpacing: '-0.02em',
               }}
             >

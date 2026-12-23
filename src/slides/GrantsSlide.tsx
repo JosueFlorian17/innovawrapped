@@ -50,15 +50,15 @@ export const GrantsSlide: React.FC<GrantsSlideProps> = ({
             fontSize: 'clamp(1.9rem, 4.8vw, 3.35rem)',
             fontWeight: 900,
             lineHeight: 1.02,
-            color: '#faf7ff',
+            color: 'var(--innova-white)',
           }}
         >
           Postulamos a{' '}
-          <span style={{ color: 'rgba(250, 247, 255, 0.72)' }}>
+          <span style={{ color: 'rgba(var(--innova-white-rgb), 0.72)' }}>
             <AnimatedCounter value={grants.applied} /> grants.
           </span>
           <br />
-          <span style={{ color: '#c4a7f5' }}>
+          <span style={{ color: 'var(--innova-accent)' }}>
             Y ganamos <AnimatedCounter value={grants.won} />.
           </span>
         </motion.h2>
@@ -73,8 +73,8 @@ export const GrantsSlide: React.FC<GrantsSlideProps> = ({
               display: 'inline-block',
               padding: '5px 14px',
               borderRadius: 999,
-              background: '#c4a7f5',
-              color: '#170a2e',
+              background: 'var(--innova-accent)',
+              color: 'var(--innova-deep)',
               fontSize: '0.8rem',
               fontWeight: 800,
             }}
@@ -87,7 +87,7 @@ export const GrantsSlide: React.FC<GrantsSlideProps> = ({
         <div style={{ marginTop: 'clamp(18px, 3vh, 28px)', display: 'flex', flexDirection: 'column', gap: 16 }}>
           <div>
             <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.86rem', fontWeight: 700, marginBottom: 7 }}>
-              <span style={{ color: 'rgba(247,255,252,0.76)' }}>Postulaciones enviadas</span>
+              <span style={{ color: 'rgba(var(--innova-white-rgb), 0.76)' }}>Postulaciones enviadas</span>
               <span>{grants.applied}</span>
             </div>
             <div style={{ height: 11, borderRadius: 999, background: 'rgba(255,255,255,0.14)', overflow: 'hidden' }}>
@@ -95,15 +95,15 @@ export const GrantsSlide: React.FC<GrantsSlideProps> = ({
                 initial={{ width: 0 }}
                 animate={{ width: '100%' }}
                 transition={{ duration: 0.9, delay: 0.25 }}
-                style={{ height: '100%', borderRadius: 999, background: 'rgba(247,255,252,0.78)' }}
+                style={{ height: '100%', borderRadius: 999, background: 'rgba(var(--innova-white-rgb), 0.78)' }}
               />
             </div>
           </div>
 
           <div>
             <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.86rem', fontWeight: 700, marginBottom: 7 }}>
-              <span style={{ color: '#c4a7f5' }}>Adjudicados este año</span>
-              <span style={{ color: '#c4a7f5' }}>{grants.won}</span>
+              <span style={{ color: 'var(--innova-accent)' }}>Adjudicados este año</span>
+              <span style={{ color: 'var(--innova-accent)' }}>{grants.won}</span>
             </div>
             <div style={{ height: 11, borderRadius: 999, background: 'rgba(255,255,255,0.14)', overflow: 'hidden' }}>
               <motion.div
@@ -113,7 +113,7 @@ export const GrantsSlide: React.FC<GrantsSlideProps> = ({
                 style={{
                   height: '100%',
                   borderRadius: 999,
-                  background: isSober ? '#c4a7f5' : 'linear-gradient(90deg, #5b21b6, #c4a7f5)',
+                  background: isSober ? 'var(--innova-accent)' : 'linear-gradient(90deg, var(--innova-violet), var(--innova-accent))',
                 }}
               />
             </div>
@@ -127,7 +127,7 @@ export const GrantsSlide: React.FC<GrantsSlideProps> = ({
           style={{
             marginTop: 18,
             fontSize: 'clamp(0.8rem, 1.4vw, 0.92rem)',
-            color: 'rgba(247, 255, 252, 0.8)',
+            color: 'rgba(var(--innova-white-rgb), 0.8)',
             lineHeight: 1.55,
           }}
         >
@@ -155,15 +155,15 @@ export const GrantsSlide: React.FC<GrantsSlideProps> = ({
             margin: '0 auto 20px',
             borderRadius: '50%',
             background: isSober
-              ? '#c4a7f5'
-              : 'linear-gradient(135deg, #e0aaff 0%, #c4a7f5 48%, #6d28d9 100%)',
+              ? 'var(--innova-accent)'
+              : 'linear-gradient(135deg, var(--innova-lavender-soft) 0%, var(--innova-accent) 48%, var(--innova-violet) 100%)',
             display: 'flex',
             flexDirection: 'column',
             alignItems: 'center',
             justifyContent: 'center',
             boxShadow: isSober
-              ? '0 0 0 10px rgba(196, 167, 245, 0.16)'
-              : '0 0 65px rgba(196, 167, 245, 0.38), inset 0 2px 14px rgba(255,255,255,0.45)',
+              ? '0 0 0 10px rgba(var(--innova-accent-rgb), 0.16)'
+              : '0 0 65px rgba(var(--innova-accent-rgb), 0.38), inset 0 2px 14px rgba(255,255,255,0.45)',
           }}
         >
           <span
@@ -171,13 +171,13 @@ export const GrantsSlide: React.FC<GrantsSlideProps> = ({
             style={{
               fontSize: 'clamp(2.3rem, 4.6vw, 3.1rem)',
               fontWeight: 900,
-              color: '#170a2e',
+              color: 'var(--innova-deep)',
               lineHeight: 1,
             }}
           >
             <AnimatedCounter value={grants.successRate} decimals={1} suffix="%" />
           </span>
-          <span style={{ fontSize: '0.82rem', fontWeight: 800, color: '#170a2e', marginTop: 4 }}>
+          <span style={{ fontSize: '0.82rem', fontWeight: 800, color: 'var(--innova-deep)', marginTop: 4 }}>
             tasa de éxito
           </span>
         </div>
@@ -187,13 +187,13 @@ export const GrantsSlide: React.FC<GrantsSlideProps> = ({
           style={{
             fontSize: 'clamp(1.6rem, 3.4vw, 2.3rem)',
             fontWeight: 900,
-            color: '#faf7ff',
+            color: 'var(--innova-white)',
             lineHeight: 1.05,
           }}
         >
           {grants.won} proyectos nuevos
         </div>
-        <p style={{ fontSize: '0.9rem', color: 'rgba(247,255,252,0.78)', marginTop: 6 }}>
+        <p style={{ fontSize: '0.9rem', color: 'rgba(var(--innova-white-rgb), 0.78)', marginTop: 6 }}>
           {grants.featuredWon.map((g) => g.funder).join(' · ')}
         </p>
       </motion.div>

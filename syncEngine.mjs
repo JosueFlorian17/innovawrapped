@@ -11,12 +11,21 @@ function createInitialVotes() {
   };
 }
 
+const VALID_PALETTES = ['purple-glass', 'purple-sober', 'teal-glass', 'teal-sober'];
+
+function normalizePalette(raw) {
+  if (VALID_PALETTES.includes(raw)) return raw;
+  if (raw === 'sober') return 'purple-sober';
+  if (raw === 'glass') return 'purple-glass';
+  return 'purple-glass';
+}
+
 export function createSyncEngine() {
   let state = {
     phase: 'waiting', // 'waiting' | 'countdown' | 'playing'
     countdownEndAt: null,
     currentIndex: 0,
-    palette: 'glass', // 'glass' | 'sober'
+    palette: 'purple-glass', // 'purple-glass' | 'purple-sober' | 'teal-glass' | 'teal-sober'
     masterId: null,
     connectedCount: 0,
     ...createInitialVotes(),
@@ -184,7 +193,15 @@ export function createSyncEngine() {
       } else if (type === 'TOGGLE_PALETTE') {
         const canToggle = isMaster || (state.phase === 'waiting' && state.masterId === null);
         if (canToggle) {
-          state.palette = state.palette === 'glass' ? 'sober' : 'glass';
+          const cur = normalizePalette(state.palette);
+          const idx = VALID_PALETTES.indexOf(cur);
+          state.palette = VALID_PALETTES[(idx + 1) % VALID_PALETTES.length];
+          broadcast();
+        }
+      } else if (type === 'SET_PALETTE') {
+        const canToggle = isMaster || (state.phase === 'waiting' && state.masterId === null);
+        if (canToggle && typeof action.palette === 'string') {
+          state.palette = normalizePalette(action.palette);
           broadcast();
         }
       } else if (type === 'CAST_GRANT_VOTE') {

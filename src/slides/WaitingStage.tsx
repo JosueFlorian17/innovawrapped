@@ -1,15 +1,16 @@
 import React, { useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Eye, EyeOff, Lock, Maximize2, Palette, Play, Radio, Timer, Users } from 'lucide-react';
+import { Eye, EyeOff, Lock, Maximize2, Play, Radio, Timer, Users } from 'lucide-react';
 import { InnovaLogo } from '../components/InnovaLogo';
-import type { PaletteMode } from '../components/WrappedArtBackdrop';
+import { PalettePicker } from '../components/PalettePicker';
+import { PALETTES, type PaletteMode } from '../theme/palettes';
 import { WRAPPED_DATA } from '../data/wrappedData';
 
 interface WaitingStageProps {
   mode: 'waiting' | 'countdown';
   secondsLeft: number;
   palette: PaletteMode;
-  onTogglePalette: () => void;
+  onSelectPalette: (next: PaletteMode) => void;
   onStartNow: (password: string) => Promise<string | null>;
   onStartCountdown: (password: string) => Promise<string | null>;
   onEnterFullscreen: () => void;
@@ -23,7 +24,7 @@ export const WaitingStage: React.FC<WaitingStageProps> = ({
   mode,
   secondsLeft,
   palette,
-  onTogglePalette,
+  onSelectPalette,
   onStartNow,
   onStartCountdown,
   onEnterFullscreen,
@@ -38,7 +39,8 @@ export const WaitingStage: React.FC<WaitingStageProps> = ({
   const [shakeTick, setShakeTick] = useState(0);
   const [submitting, setSubmitting] = useState<'now' | 'countdown' | null>(null);
 
-  const isSober = palette === 'sober';
+  const activePalette = PALETTES[palette] ?? PALETTES['purple-glass'];
+  const isSober = activePalette.isSober;
 
   const triggerError = (msg: string) => {
     setError(msg);
@@ -123,16 +125,16 @@ export const WaitingStage: React.FC<WaitingStageProps> = ({
                   position: 'absolute',
                   inset: 0,
                   background: isSober
-                    ? '#3b1d6e'
-                    : 'linear-gradient(135deg, rgba(196, 167, 245, 0.36) 0%, rgba(59, 29, 110, 0.32) 50%, rgba(240, 171, 252, 0.32) 100%)',
+                    ? 'var(--innova-mid)'
+                    : 'linear-gradient(135deg, rgba(var(--innova-accent-rgb), 0.36) 0%, rgba(var(--innova-accent-rgb), 0.14) 50%, rgba(196, 167, 245, 0.32) 100%)',
                   backdropFilter: isSober ? 'none' : 'blur(20px)',
                   WebkitBackdropFilter: isSober ? 'none' : 'blur(20px)',
                   border: isSober
-                    ? '2px solid rgba(196, 167, 245, 0.5)'
+                    ? '2px solid rgba(var(--innova-accent-rgb), 0.5)'
                     : '1px solid rgba(255, 255, 255, 0.28)',
                   boxShadow: isSober
-                    ? '0 16px 40px rgba(12, 4, 28, 0.48)'
-                    : '0 20px 60px rgba(196, 167, 245, 0.25), inset 0 1px 2px rgba(255, 255, 255, 0.45)',
+                    ? '0 16px 40px rgba(8, 6, 22, 0.48)'
+                    : '0 20px 60px rgba(var(--innova-accent-rgb), 0.25), inset 0 1px 2px rgba(255, 255, 255, 0.45)',
                 }}
               />
               <div style={{ position: 'relative', zIndex: 2, transform: 'scale(0.9)' }}>
@@ -146,7 +148,7 @@ export const WaitingStage: React.FC<WaitingStageProps> = ({
                 fontSize: 'clamp(1.75rem, 5.2vw, 3.2rem)',
                 fontWeight: 800,
                 lineHeight: 1.05,
-                color: '#faf7ff',
+                color: 'var(--innova-white)',
                 letterSpacing: '-0.03em',
               }}
             >
@@ -157,7 +159,7 @@ export const WaitingStage: React.FC<WaitingStageProps> = ({
               style={{
                 marginTop: 8,
                 fontSize: 'clamp(0.84rem, 1.9vw, 1.02rem)',
-                color: 'rgba(250, 247, 255, 0.78)',
+                color: 'rgba(var(--innova-white-rgb), 0.78)',
                 fontWeight: 500,
                 maxWidth: 420,
               }}
@@ -166,55 +168,9 @@ export const WaitingStage: React.FC<WaitingStageProps> = ({
             </p>
 
             {/* Palette Switcher Button at Start */}
-            <motion.button
-              type="button"
-              whileHover={{ scale: 1.03 }}
-              whileTap={{ scale: 0.96 }}
-              onClick={onTogglePalette}
-              className="liquid-pill"
-              style={{
-                marginTop: 'clamp(12px, 2vh, 18px)',
-                maxWidth: '100%',
-                cursor: 'pointer',
-                padding: '8px 14px',
-                borderRadius: 999,
-                color: '#faf7ff',
-                fontWeight: 700,
-                fontSize: 'clamp(0.76rem, 1.8vw, 0.84rem)',
-                display: 'inline-flex',
-                flexWrap: 'wrap',
-                alignItems: 'center',
-                justifyContent: 'center',
-                gap: 8,
-              }}
-            >
-              <Palette size={15} color="#c4a7f5" style={{ flexShrink: 0 }} />
-              <span
-                style={{
-                  width: 11,
-                  height: 11,
-                  borderRadius: '50%',
-                  background: isSober
-                    ? 'linear-gradient(135deg, #170a2e 0%, #c4a7f5 100%)'
-                    : 'linear-gradient(135deg, #c4a7f5 0%, #f0abfc 100%)',
-                  border: '1px solid rgba(255,255,255,0.55)',
-                  flexShrink: 0,
-                }}
-              />
-              <span>Paleta: {isSober ? 'Sobria Morada' : 'Liquid Glass Morado'}</span>
-              <span
-                style={{
-                  fontSize: '0.68rem',
-                  fontWeight: 800,
-                  padding: '2px 8px',
-                  borderRadius: 999,
-                  background: 'rgba(196, 167, 245, 0.22)',
-                  color: '#c4a7f5',
-                }}
-              >
-                Cambiar
-              </span>
-            </motion.button>
+            <div style={{ marginTop: 'clamp(12px, 2vh, 18px)', maxWidth: '100%' }}>
+              <PalettePicker palette={palette} onSelectPalette={onSelectPalette} variant="pill" />
+            </div>
 
             {/* Presenter Password Card */}
             <motion.form
@@ -254,7 +210,7 @@ export const WaitingStage: React.FC<WaitingStageProps> = ({
                     gap: 6,
                     fontSize: '0.78rem',
                     fontWeight: 800,
-                    color: '#c4a7f5',
+                    color: 'var(--innova-accent)',
                     letterSpacing: '0.02em',
                   }}
                 >
@@ -269,16 +225,16 @@ export const WaitingStage: React.FC<WaitingStageProps> = ({
                     gap: 5,
                     fontSize: '0.7rem',
                     fontWeight: 700,
-                    color: syncConnected ? 'rgba(250, 247, 255, 0.88)' : 'rgba(250, 247, 255, 0.65)',
-                    background: syncConnected ? 'rgba(196, 167, 245, 0.16)' : 'rgba(255, 255, 255, 0.08)',
+                    color: syncConnected ? 'rgba(var(--innova-white-rgb), 0.88)' : 'rgba(var(--innova-white-rgb), 0.65)',
+                    background: syncConnected ? 'rgba(var(--innova-accent-rgb), 0.16)' : 'rgba(255, 255, 255, 0.08)',
                     border: syncConnected
-                      ? '1px solid rgba(196, 167, 245, 0.35)'
+                      ? '1px solid rgba(var(--innova-accent-rgb), 0.35)'
                       : '1px solid rgba(255, 255, 255, 0.18)',
                     padding: '3px 9px',
                     borderRadius: 999,
                   }}
                 >
-                  <Users size={11} color="#c4a7f5" />
+                  <Users size={11} color="var(--innova-accent)" />
                   {syncConnected
                     ? `En vivo · ${connectedCount} ${connectedCount === 1 ? 'conectado' : 'conectados'}`
                     : 'Conectando sala...'}
@@ -303,8 +259,8 @@ export const WaitingStage: React.FC<WaitingStageProps> = ({
                     border: error
                       ? '1.5px solid #ff8b8b'
                       : '1px solid rgba(255, 255, 255, 0.25)',
-                    background: 'rgba(23, 10, 46, 0.55)',
-                    color: '#faf7ff',
+                    background: 'var(--innova-input-bg)',
+                    color: 'var(--innova-white)',
                     fontSize: '0.92rem',
                     fontWeight: 600,
                     outline: 'none',
@@ -366,19 +322,19 @@ export const WaitingStage: React.FC<WaitingStageProps> = ({
                     padding: '11px 14px',
                     borderRadius: 999,
                     border: 'none',
-                    background: '#c4a7f5',
-                    color: '#170a2e',
+                    background: 'var(--innova-accent)',
+                    color: 'var(--innova-deep)',
                     fontWeight: 800,
                     fontSize: '0.88rem',
                     display: 'inline-flex',
                     alignItems: 'center',
                     justifyContent: 'center',
                     gap: 7,
-                    boxShadow: '0 10px 26px rgba(196, 167, 245, 0.35)',
+                    boxShadow: '0 10px 26px rgba(var(--innova-accent-rgb), 0.35)',
                     opacity: submitting && submitting !== 'now' ? 0.65 : 1,
                   }}
                 >
-                  <Play size={15} fill="#170a2e" style={{ flexShrink: 0 }} />
+                  <Play size={15} fill={activePalette.deep} style={{ flexShrink: 0 }} />
                   <span>{submitting === 'now' ? 'Verificando...' : 'Iniciar Wrapped'}</span>
                 </motion.button>
 
@@ -395,7 +351,7 @@ export const WaitingStage: React.FC<WaitingStageProps> = ({
                     cursor: submitting ? 'wait' : 'pointer',
                     padding: '11px 14px',
                     borderRadius: 999,
-                    color: '#faf7ff',
+                    color: 'var(--innova-white)',
                     fontWeight: 700,
                     fontSize: '0.84rem',
                     display: 'inline-flex',
@@ -424,7 +380,7 @@ export const WaitingStage: React.FC<WaitingStageProps> = ({
                 gap: 6,
               }}
             >
-              <Radio size={12} color="#c4a7f5" style={{ flexShrink: 0 }} />
+              <Radio size={12} color="var(--innova-accent)" style={{ flexShrink: 0 }} />
               <span>
                 Quien ingrese la contraseña controlará la presentación para todos. Espectadores: solo esperen al inicio.
               </span>
@@ -443,7 +399,7 @@ export const WaitingStage: React.FC<WaitingStageProps> = ({
                   cursor: 'pointer',
                   padding: '8px 16px',
                   borderRadius: 999,
-                  color: '#c4a7f5',
+                  color: 'var(--innova-accent)',
                   fontWeight: 800,
                   fontSize: '0.78rem',
                   display: 'inline-flex',
@@ -480,7 +436,7 @@ export const WaitingStage: React.FC<WaitingStageProps> = ({
                 fontWeight: 700,
                 letterSpacing: '0.16em',
                 textTransform: 'uppercase',
-                color: '#c4a7f5',
+                color: 'var(--innova-accent)',
                 marginBottom: 16,
               }}
             >
@@ -498,7 +454,7 @@ export const WaitingStage: React.FC<WaitingStageProps> = ({
                   width: 'clamp(140px, 28vw, 240px)',
                   height: 'clamp(140px, 28vw, 240px)',
                   borderRadius: '50%',
-                  border: '2px solid #c4a7f5',
+                  border: '2px solid var(--innova-accent)',
                   pointerEvents: 'none',
                 }}
               />
@@ -515,10 +471,10 @@ export const WaitingStage: React.FC<WaitingStageProps> = ({
                     fontSize: 'clamp(5.5rem, 22vw, 12rem)',
                     fontWeight: 900,
                     lineHeight: 0.9,
-                    background: 'linear-gradient(180deg, #ffffff 10%, #c4a7f5 65%, #f0abfc 100%)',
+                    background: 'linear-gradient(180deg, #ffffff 10%, var(--innova-accent) 65%, var(--innova-lavender) 100%)',
                     WebkitBackgroundClip: 'text',
                     WebkitTextFillColor: 'transparent',
-                    filter: 'drop-shadow(0 12px 40px rgba(196, 167, 245, 0.38))',
+                    filter: 'drop-shadow(0 12px 40px rgba(var(--innova-accent-rgb), 0.38))',
                   }}
                 >
                   {secondsLeft}
