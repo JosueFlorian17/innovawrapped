@@ -40,17 +40,17 @@ export const IntroSlide: React.FC<IntroSlideProps> = ({ isSober = false }) => {
             fontWeight: 900,
             lineHeight: 0.92,
             letterSpacing: '-0.04em',
-            color: '#f7fffc',
+            color: '#faf7ff',
           }}
         >
           {WRAPPED_DATA.year}
           <br />
           {isSober ? (
-            <span style={{ color: '#66d8c1' }}>Wrapped</span>
+            <span style={{ color: '#c4a7f5' }}>Wrapped</span>
           ) : (
             <span
               style={{
-                background: 'linear-gradient(95deg, #66d8c1 0%, #27ba97 50%, #c4a7f5 100%)',
+                background: 'linear-gradient(95deg, #e0aaff 0%, #c4a7f5 50%, #f0abfc 100%)',
                 WebkitBackgroundClip: 'text',
                 WebkitTextFillColor: 'transparent',
               }}
@@ -68,7 +68,7 @@ export const IntroSlide: React.FC<IntroSlideProps> = ({ isSober = false }) => {
             marginTop: 18,
             fontSize: 'clamp(0.95rem, 2.2vw, 1.28rem)',
             lineHeight: 1.5,
-            color: 'rgba(247, 255, 252, 0.84)',
+            color: 'rgba(250, 247, 255, 0.84)',
             maxWidth: 520,
             marginInline: 'auto',
           }}
@@ -98,7 +98,7 @@ export const IntroSlide: React.FC<IntroSlideProps> = ({ isSober = false }) => {
               borderRadius: 999,
               fontSize: 'clamp(0.72rem, 1.5vw, 0.84rem)',
               fontWeight: 600,
-              color: '#f7fffc',
+              color: '#faf7ff',
             }}
           >
             {p.label}

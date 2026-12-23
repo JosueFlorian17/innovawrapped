@@ -11,10 +11,10 @@ export const ImpactSlide: React.FC<ImpactSlideProps> = ({ isSober = false }) => 
   const { impact } = WRAPPED_DATA;
 
   const stats = [
-    { value: impact.districts, label: 'distritos amazónicos mapeados', accent: '#66d8c1' },
-    { value: 4820, label: 'kilómetros de trabajo territorial', suffix: ' km', accent: '#f7fffc' },
-    { value: impact.genomes, label: 'genomas regionales secuenciados', accent: isSober ? '#66d8c1' : '#c4a7f5' },
-    { value: impact.ruralClinics, label: 'postas rurales con IA offline', accent: '#66d8c1' },
+    { value: impact.districts, label: 'distritos amazónicos mapeados', accent: '#c4a7f5' },
+    { value: 4820, label: 'kilómetros de trabajo territorial', suffix: ' km', accent: '#faf7ff' },
+    { value: impact.genomes, label: 'genomas regionales secuenciados', accent: isSober ? '#c4a7f5' : '#f0abfc' },
+    { value: impact.ruralClinics, label: 'postas rurales con IA offline', accent: '#c4a7f5' },
   ];
 
   return (
@@ -31,7 +31,7 @@ export const ImpactSlide: React.FC<ImpactSlideProps> = ({ isSober = false }) => 
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.5 }}
       >
-        <p style={{ fontSize: 'clamp(0.95rem, 2vw, 1.2rem)', fontWeight: 700, color: '#66d8c1', marginBottom: 6 }}>
+        <p style={{ fontSize: 'clamp(0.95rem, 2vw, 1.2rem)', fontWeight: 700, color: '#c4a7f5', marginBottom: 6 }}>
           No todo ocurrió frente a una pantalla.
         </p>
         <h2
@@ -40,7 +40,7 @@ export const ImpactSlide: React.FC<ImpactSlideProps> = ({ isSober = false }) => 
             fontSize: 'clamp(2rem, 5vw, 3.5rem)',
             fontWeight: 900,
             lineHeight: 1.02,
-            color: '#f7fffc',
+            color: '#faf7ff',
           }}
         >
           Nuestra ciencia cruzó el mapa.

@@ -198,7 +198,7 @@ export const WRAPPED_DATA = {
     headline: 'Tuvimos 3 Gabrieles simultáneamente',
     // Fotos temporales: Gabriel 1 (Gabriel), Gabriel 2 (Bryan), Gabriel 3 (Dillman)
     photos: [
-      { id: 'g-1', label: 'Gabriel 1', caption: 'Gabriel', photo: assetUrl('team/gabriel.avif'), color: '#2dd4bf' },
+      { id: 'g-1', label: 'Gabriel 1', caption: 'Gabriel', photo: assetUrl('team/gabriel.avif'), color: '#c4a7f5' },
       { id: 'g-2', label: 'Gabriel 2', caption: 'Bryan', photo: assetUrl('team/bryan.avif'), color: '#fb923c' },
       { id: 'g-3', label: 'Gabriel 3', caption: 'Dillman', photo: assetUrl('team/dill.avif'), color: '#818cf8' },
     ],
@@ -310,7 +310,7 @@ export const WRAPPED_DATA = {
         { label: 'Fundación', value: 'Rockefeller' },
         { label: 'Logro', value: 'Fellow' },
       ],
-      accentColor: '#2dd4bf',
+      accentColor: '#c4a7f5',
     },
     {
       id: 'lucia',

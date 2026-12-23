@@ -34,13 +34,13 @@ export const ThreeGabrielsSlide: React.FC<ThreeGabrielsSlideProps> = ({ isSober 
             gap: 8,
             padding: '7px 16px',
             borderRadius: 999,
-            background: '#66d8c1',
-            color: '#063b3b',
+            background: '#c4a7f5',
+            color: '#170a2e',
             fontSize: 'clamp(0.76rem, 1.5vw, 0.9rem)',
             fontWeight: 900,
             letterSpacing: '0.05em',
             textTransform: 'uppercase',
-            boxShadow: '0 10px 28px rgba(102, 216, 193, 0.35)',
+            boxShadow: '0 10px 28px rgba(196, 167, 245, 0.35)',
             marginBottom: 14,
           }}
         >
@@ -57,7 +57,7 @@ export const ThreeGabrielsSlide: React.FC<ThreeGabrielsSlideProps> = ({ isSober 
             fontSize: 'clamp(1.9rem, 5.2vw, 3.6rem)',
             fontWeight: 900,
             lineHeight: 1.04,
-            color: '#f7fffc',
+            color: '#faf7ff',
             maxWidth: 780,
           }}
         >
@@ -65,9 +65,9 @@ export const ThreeGabrielsSlide: React.FC<ThreeGabrielsSlideProps> = ({ isSober 
           <span
             style={
               isSober
-                ? { color: '#66d8c1' }
+                ? { color: '#c4a7f5' }
                 : {
-                    background: 'linear-gradient(95deg, #66d8c1 0%, #38bdf8 50%, #fb923c 100%)',
+                    background: 'linear-gradient(95deg, #c4a7f5 0%, #e0aaff 50%, #f0abfc 100%)',
                     WebkitBackgroundClip: 'text',
                     WebkitTextFillColor: 'transparent',
                   }
@@ -112,7 +112,7 @@ export const ThreeGabrielsSlide: React.FC<ThreeGabrielsSlideProps> = ({ isSober 
                 aspectRatio: '1 / 1',
                 borderRadius: 15,
                 overflow: 'hidden',
-                background: '#063b3b',
+                background: '#170a2e',
               }}
             >
               <img
@@ -143,7 +143,7 @@ export const ThreeGabrielsSlide: React.FC<ThreeGabrielsSlideProps> = ({ isSober 
                 style={{
                   fontSize: 'clamp(0.72rem, 1.4vw, 0.88rem)',
                   fontWeight: 700,
-                  color: '#f7fffc',
+                  color: '#faf7ff',
                   marginTop: 2,
                 }}
               >

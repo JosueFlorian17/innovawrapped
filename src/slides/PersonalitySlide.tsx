@@ -10,9 +10,9 @@ interface PersonalitySlideProps {
 export const PersonalitySlide: React.FC<PersonalitySlideProps> = ({ isSober = false }) => {
   const { personality, grants } = WRAPPED_DATA;
 
-  const backCard1 = isSober ? '#0d6c5c' : '#624683';
-  const backCard2 = isSober ? '#66d8c1' : '#27ba97';
-  const mainCardBg = isSober ? '#0d6c5c' : 'linear-gradient(155deg, rgba(13, 108, 92, 0.85) 0%, rgba(38, 57, 84, 0.9) 100%)';
+  const backCard1 = isSober ? '#3b1d6e' : '#6d28d9';
+  const backCard2 = isSober ? '#c4a7f5' : '#a855f7';
+  const mainCardBg = isSober ? '#3b1d6e' : 'linear-gradient(155deg, rgba(76, 29, 149, 0.88) 0%, rgba(36, 15, 74, 0.92) 100%)';
 
   return (
     <div className="wrapped-split">
@@ -25,7 +25,7 @@ export const PersonalitySlide: React.FC<PersonalitySlideProps> = ({ isSober = fa
           style={{
             fontSize: 'clamp(1.1rem, 2.4vw, 1.55rem)',
             fontWeight: 800,
-            color: '#f7fffc',
+            color: '#faf7ff',
             marginBottom: 14,
           }}
         >
@@ -88,8 +88,8 @@ export const PersonalitySlide: React.FC<PersonalitySlideProps> = ({ isSober = fa
             >
               <defs>
                 <linearGradient id="starGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                  <stop offset="0%" stopColor="#66d8c1" />
-                  <stop offset="100%" stopColor={isSober ? '#063b3b' : '#c4a7f5'} />
+                  <stop offset="0%" stopColor="#c4a7f5" />
+                  <stop offset="100%" stopColor={isSober ? '#170a2e' : '#f0abfc'} />
                 </linearGradient>
               </defs>
               {Array.from({ length: 16 }).map((_, i) => (
@@ -101,13 +101,13 @@ export const PersonalitySlide: React.FC<PersonalitySlideProps> = ({ isSober = fa
                   transform={`rotate(${i * 22.5} 90 90)`}
                 />
               ))}
-              <circle cx="90" cy="90" r="16" fill="#f7fffc" />
+              <circle cx="90" cy="90" r="16" fill="#faf7ff" />
             </motion.svg>
 
-            <h3 className="font-display" style={{ fontSize: 'clamp(1.2rem, 2.4vw, 1.55rem)', fontWeight: 900, color: '#f7fffc' }}>
+            <h3 className="font-display" style={{ fontSize: 'clamp(1.2rem, 2.4vw, 1.55rem)', fontWeight: 900, color: '#faf7ff' }}>
               {personality.title}
             </h3>
-            <p style={{ fontSize: '0.78rem', color: 'rgba(247, 255, 252, 0.84)', marginTop: 6, lineHeight: 1.45 }}>
+            <p style={{ fontSize: '0.78rem', color: 'rgba(250, 247, 255, 0.84)', marginTop: 6, lineHeight: 1.45 }}>
               {personality.description}
             </p>
 
@@ -117,8 +117,8 @@ export const PersonalitySlide: React.FC<PersonalitySlideProps> = ({ isSober = fa
                 marginTop: 12,
                 padding: '4px 14px',
                 borderRadius: 999,
-                background: '#66d8c1',
-                color: '#063b3b',
+                background: '#c4a7f5',
+                color: '#170a2e',
                 fontWeight: 800,
                 fontSize: '0.72rem',
                 letterSpacing: '0.1em',
@@ -136,7 +136,7 @@ export const PersonalitySlide: React.FC<PersonalitySlideProps> = ({ isSober = fa
         animate={{ opacity: 1, x: 0 }}
         transition={{ delay: 0.26, duration: 0.55 }}
       >
-        <p style={{ fontSize: 'clamp(0.9rem, 1.8vw, 1.12rem)', fontWeight: 700, color: '#66d8c1' }}>
+        <p style={{ fontSize: 'clamp(0.9rem, 1.8vw, 1.12rem)', fontWeight: 700, color: '#c4a7f5' }}>
           Si algo definió nuestro ritmo este año...
         </p>
 
@@ -146,7 +146,7 @@ export const PersonalitySlide: React.FC<PersonalitySlideProps> = ({ isSober = fa
             fontSize: 'clamp(3.8rem, 10vw, 6.2rem)',
             fontWeight: 900,
             lineHeight: 0.9,
-            color: '#f7fffc',
+            color: '#faf7ff',
             marginTop: 10,
           }}
         >
@@ -158,7 +158,7 @@ export const PersonalitySlide: React.FC<PersonalitySlideProps> = ({ isSober = fa
           style={{
             fontSize: 'clamp(1.35rem, 3vw, 2rem)',
             fontWeight: 800,
-            color: '#66d8c1',
+            color: '#c4a7f5',
             marginTop: 4,
           }}
         >

@@ -15,10 +15,10 @@ interface SummarySlideProps {
 type CardPattern = 'checker' | 'stripes' | 'spiral' | 'dots';
 
 const PATTERN_OPTIONS: { id: CardPattern; label: string; accent: string }[] = [
-  { id: 'checker', label: 'Ajedrez', accent: '#66d8c1' },
-  { id: 'stripes', label: 'Rayas', accent: '#c4a7f5' },
-  { id: 'spiral', label: 'Espiral', accent: '#27ba97' },
-  { id: 'dots', label: 'Puntos', accent: '#9ef01a' },
+  { id: 'checker', label: 'Ajedrez', accent: '#c4a7f5' },
+  { id: 'stripes', label: 'Rayas', accent: '#f0abfc' },
+  { id: 'spiral', label: 'Espiral', accent: '#a78bfa' },
+  { id: 'dots', label: 'Puntos', accent: '#e0aaff' },
 ];
 
 export const SummarySlide: React.FC<SummarySlideProps> = ({
@@ -31,8 +31,8 @@ export const SummarySlide: React.FC<SummarySlideProps> = ({
   const [downloading, setDownloading] = useState(false);
 
   const activeAccent = isSober
-    ? '#66d8c1'
-    : PATTERN_OPTIONS.find((p) => p.id === pattern)?.accent ?? '#66d8c1';
+    ? '#c4a7f5'
+    : PATTERN_OPTIONS.find((p) => p.id === pattern)?.accent ?? '#c4a7f5';
 
   const handleDownloadCard = async (e: React.MouseEvent) => {
     e.stopPropagation();
@@ -49,12 +49,12 @@ export const SummarySlide: React.FC<SummarySlideProps> = ({
       if (!ctx) return;
 
       // Base card background
-      ctx.fillStyle = '#111d1c';
+      ctx.fillStyle = '#120824';
       ctx.fillRect(0, 0, W, H);
 
       // Top banner background
       const bannerH = 440;
-      ctx.fillStyle = '#063b3b';
+      ctx.fillStyle = '#170a2e';
       ctx.fillRect(0, 0, W, bannerH);
 
       // Pattern inside banner
@@ -63,7 +63,7 @@ export const SummarySlide: React.FC<SummarySlideProps> = ({
       ctx.rect(0, 0, W, bannerH);
       ctx.clip();
       if (pattern === 'checker') {
-        ctx.fillStyle = '#0d6c5c';
+        ctx.fillStyle = '#3b1d6e';
         for (let r = 0; r < 8; r++) {
           for (let c = 0; c < 14; c++) {
             if ((r + c) % 2 === 0) ctx.fillRect(c * 64, r * 64, 64, 64);
@@ -71,7 +71,7 @@ export const SummarySlide: React.FC<SummarySlideProps> = ({
         }
       } else if (pattern === 'stripes') {
         for (let i = 0; i < 20; i++) {
-          ctx.fillStyle = i % 2 === 0 ? '#0d6c5c' : activeAccent;
+          ctx.fillStyle = i % 2 === 0 ? '#3b1d6e' : activeAccent;
           ctx.globalAlpha = i % 2 === 0 ? 0.9 : 0.28;
           ctx.fillRect(i * 46, 0, 22, bannerH);
         }
@@ -80,7 +80,7 @@ export const SummarySlide: React.FC<SummarySlideProps> = ({
         [80, 140, 200, 260, 320, 380].forEach((r, i) => {
           ctx.beginPath();
           ctx.arc(440, 220, r, 0, Math.PI * 2);
-          ctx.strokeStyle = i % 2 === 0 ? '#0d6c5c' : activeAccent;
+          ctx.strokeStyle = i % 2 === 0 ? '#3b1d6e' : activeAccent;
           ctx.lineWidth = 22;
           ctx.globalAlpha = 0.7;
           ctx.stroke();
@@ -161,7 +161,7 @@ export const SummarySlide: React.FC<SummarySlideProps> = ({
         '5. Core Diseño Desbloqueado',
       ];
 
-      ctx.fillStyle = '#f7fffc';
+      ctx.fillStyle = '#faf7ff';
       ctx.font = '700 24px Plus Jakarta Sans, sans-serif';
       leftList.forEach((line, i) => ctx.fillText(line, 48, listY + 46 + i * 42, 352));
       rightList.forEach((line, i) => ctx.fillText(line, 420, listY + 46 + i * 42, 340));
@@ -175,7 +175,7 @@ export const SummarySlide: React.FC<SummarySlideProps> = ({
       ctx.stroke();
 
       // Big Bottom Split Stat
-      ctx.fillStyle = 'rgba(247,255,252,0.68)';
+      ctx.fillStyle = 'rgba(250,247,255,0.68)';
       ctx.font = '700 22px Plus Jakarta Sans, sans-serif';
       ctx.fillText('Proyectos Nuevos', 48, 842);
       ctx.fillText('Equipo InnovaLab', 420, 842);
@@ -184,11 +184,11 @@ export const SummarySlide: React.FC<SummarySlideProps> = ({
       ctx.font = '900 58px Outfit, sans-serif';
       ctx.fillText(String(WRAPPED_DATA.grants.won), 48, 908);
 
-      ctx.fillStyle = 'rgba(247,255,252,0.74)';
+      ctx.fillStyle = 'rgba(250,247,255,0.74)';
       ctx.font = '600 18px Plus Jakarta Sans, sans-serif';
       ctx.fillText('Gates Foundation · Stanford', 48, 942, 352);
 
-      ctx.fillStyle = '#f7fffc';
+      ctx.fillStyle = '#faf7ff';
       ctx.font = '900 58px Outfit, sans-serif';
       ctx.fillText(`${WRAPPED_DATA.team.length} personas`, 420, 908);
 
@@ -199,7 +199,7 @@ export const SummarySlide: React.FC<SummarySlideProps> = ({
       ctx.lineTo(W - 48, 975);
       ctx.stroke();
 
-      ctx.fillStyle = '#f7fffc';
+      ctx.fillStyle = '#faf7ff';
       ctx.font = '800 32px Outfit, sans-serif';
       ctx.fillText('InnovaLab', 48, 1052);
       ctx.fillStyle = activeAccent;
@@ -233,8 +233,8 @@ export const SummarySlide: React.FC<SummarySlideProps> = ({
           marginInline: 'auto',
           borderRadius: 24,
           overflow: 'hidden',
-          background: '#111d1c',
-          color: '#f7fffc',
+          background: '#120824',
+          color: '#faf7ff',
           border: `1.5px solid ${activeAccent}66`,
           boxShadow: '0 26px 60px rgba(0,0,0,0.55)',
           display: 'flex',
@@ -246,7 +246,7 @@ export const SummarySlide: React.FC<SummarySlideProps> = ({
           style={{
             position: 'relative',
             height: 'clamp(138px, 21vh, 175px)',
-            background: '#063b3b',
+            background: '#170a2e',
             overflow: 'hidden',
             display: 'flex',
             alignItems: 'center',
@@ -263,7 +263,7 @@ export const SummarySlide: React.FC<SummarySlideProps> = ({
               Array.from({ length: 6 }).map((_, r) =>
                 Array.from({ length: 14 }).map((__, c) =>
                   (r + c) % 2 === 0 ? (
-                    <rect key={`${r}-${c}`} x={c * 32} y={r * 32} width="32" height="32" fill="#0d6c5c" />
+                    <rect key={`${r}-${c}`} x={c * 32} y={r * 32} width="32" height="32" fill="#3b1d6e" />
                   ) : null
                 )
               )}
@@ -275,7 +275,7 @@ export const SummarySlide: React.FC<SummarySlideProps> = ({
                   y={0}
                   width="11"
                   height="180"
-                  fill={i % 2 === 0 ? '#0d6c5c' : activeAccent}
+                  fill={i % 2 === 0 ? '#3b1d6e' : activeAccent}
                   opacity={i % 2 === 0 ? 0.9 : 0.28}
                 />
               ))}
@@ -287,7 +287,7 @@ export const SummarySlide: React.FC<SummarySlideProps> = ({
                   cy="90"
                   r={r}
                   fill="none"
-                  stroke={i % 2 === 0 ? '#0d6c5c' : activeAccent}
+                  stroke={i % 2 === 0 ? '#3b1d6e' : activeAccent}
                   strokeWidth="12"
                   opacity="0.7"
                 />
@@ -407,7 +407,7 @@ export const SummarySlide: React.FC<SummarySlideProps> = ({
               <div style={{ fontSize: '0.66rem', color: 'rgba(247,255,252,0.68)', fontWeight: 700 }}>
                 Equipo InnovaLab
               </div>
-              <div className="font-display" style={{ fontSize: '1.45rem', fontWeight: 900, color: '#f7fffc', lineHeight: 1.05 }}>
+              <div className="font-display" style={{ fontSize: '1.45rem', fontWeight: 900, color: '#faf7ff', lineHeight: 1.05 }}>
                 {WRAPPED_DATA.team.length} personas
               </div>
             </div>
@@ -439,7 +439,7 @@ export const SummarySlide: React.FC<SummarySlideProps> = ({
                     height: 24,
                     borderRadius: '50%',
                     objectFit: 'cover',
-                    border: '1.5px solid #111d1c',
+                    border: '1.5px solid #120824',
                     marginLeft: idx === 0 ? 0 : -7,
                   }}
                 />
@@ -462,11 +462,11 @@ export const SummarySlide: React.FC<SummarySlideProps> = ({
             fontSize: 'clamp(1.65rem, 4vw, 2.8rem)',
             fontWeight: 900,
             lineHeight: 1.04,
-            color: '#f7fffc',
+            color: '#faf7ff',
           }}
         >
           Gracias por hacer ciencia con impacto en{' '}
-          <span style={{ color: '#66d8c1' }}>{WRAPPED_DATA.year}</span>.
+          <span style={{ color: '#c4a7f5' }}>{WRAPPED_DATA.year}</span>.
         </h2>
 
         <p style={{ fontSize: 'clamp(0.84rem, 1.5vw, 0.96rem)', color: 'rgba(247,255,252,0.78)', lineHeight: 1.5 }}>
@@ -513,8 +513,8 @@ export const SummarySlide: React.FC<SummarySlideProps> = ({
               padding: '11px 18px',
               borderRadius: 999,
               border: 'none',
-              background: '#66d8c1',
-              color: '#063b3b',
+              background: '#c4a7f5',
+              color: '#170a2e',
               fontWeight: 800,
               fontSize: '0.88rem',
               display: 'inline-flex',
@@ -538,7 +538,7 @@ export const SummarySlide: React.FC<SummarySlideProps> = ({
                 cursor: 'pointer',
                 padding: '12px 18px',
                 borderRadius: 999,
-                color: '#f7fffc',
+                color: '#faf7ff',
                 fontWeight: 700,
                 fontSize: '0.88rem',
                 display: 'inline-flex',

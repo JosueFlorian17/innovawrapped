@@ -1,10 +1,10 @@
 :root {
-  --innova-deep: #063b3b;
-  --innova-mid: #0d6c5c;
-  --innova-accent: #66d8c1;
-  --innova-violet: #624683;
-  --innova-lavender: #c4a7f5;
-  --innova-white: #f7fffc;
+  --innova-deep: #170a2e;
+  --innova-mid: #3b1d6e;
+  --innova-accent: #c4a7f5;
+  --innova-violet: #7c3aed;
+  --innova-lavender: #f0abfc;
+  --innova-white: #faf7ff;
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
@@ -24,7 +24,7 @@ body,
   height: 100%;
   height: 100dvh;
   overflow: hidden;
-  background-color: #063b3b;
+  background-color: #170a2e;
   color: var(--innova-white);
   font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
   -webkit-font-smoothing: antialiased;
@@ -53,19 +53,19 @@ body,
   padding-bottom: env(safe-area-inset-bottom, 0px);
 }
 
-/* Palette 1: Glass (Gradients + Liquid Glassmorphism) */
+/* Palette 1: Glass (Gradients + Liquid Glassmorphism Morado) */
 .theme-glass .liquid-surface {
   background: linear-gradient(
     135deg,
     rgba(255, 255, 255, 0.14) 0%,
     rgba(255, 255, 255, 0.05) 55%,
-    rgba(102, 216, 193, 0.09) 100%
+    rgba(196, 167, 245, 0.12) 100%
   );
   backdrop-filter: blur(24px) saturate(180%);
   -webkit-backdrop-filter: blur(24px) saturate(180%);
   border: 1px solid rgba(255, 255, 255, 0.24);
   box-shadow:
-    0 20px 50px rgba(3, 18, 16, 0.38),
+    0 20px 50px rgba(12, 4, 28, 0.45),
     inset 0 1px 1px rgba(255, 255, 255, 0.42);
 }
 
@@ -77,20 +77,20 @@ body,
   box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.35);
 }
 
-/* Palette 2: Sober InnovaLab (#063b3b, #0d6c5c, #66d8c1) */
+/* Palette 2: Sober Morado (#170a2e, #3b1d6e, #c4a7f5) */
 .theme-sober .liquid-surface {
-  background: #0d6c5c;
+  background: #3b1d6e;
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
-  border: 1.5px solid rgba(102, 216, 193, 0.42);
-  box-shadow: 0 16px 36px rgba(3, 25, 25, 0.42);
+  border: 1.5px solid rgba(196, 167, 245, 0.42);
+  box-shadow: 0 16px 36px rgba(12, 4, 28, 0.48);
 }
 
 .theme-sober .liquid-pill {
-  background: #0d6c5c;
+  background: #3b1d6e;
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
-  border: 1px solid rgba(102, 216, 193, 0.45);
+  border: 1px solid rgba(196, 167, 245, 0.45);
   box-shadow: none;
 }
 

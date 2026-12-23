@@ -12,28 +12,28 @@ const ABROAD_ITEMS = [
     src: assetUrl('photos/extranjero-1.jpg'),
     alt: 'GBPN Policy Reform Workshop',
     caption: 'GBPN Workshop · Policy Reform',
-    accent: '#f7fffc',
+    accent: '#faf7ff',
     objectPosition: '50% 35%',
   },
   {
     src: assetUrl('photos/extranjero-2.jpg'),
     alt: 'TropMed 26 ASTMH Annual Meeting',
     caption: 'TropMed 26 · ASTMH Annual Meeting',
-    accent: '#66d8c1',
+    accent: '#c4a7f5',
     objectPosition: '50% 35%',
   },
   {
     src: assetUrl('photos/rockefeller-gabriel.png'),
     alt: 'Gabriel Carrasco en Rockefeller Foundation Bellagio Center',
     caption: 'Gabriel · Rockefeller Foundation (Bellagio)',
-    accent: '#66d8c1',
+    accent: '#c4a7f5',
     objectPosition: '50% 25%',
   },
   {
     src: assetUrl('photos/salurbal-panama.png'),
     alt: 'SALURBAL Panamá 2026',
     caption: 'SALURBAL Panamá',
-    accent: '#f7fffc',
+    accent: '#faf7ff',
     objectPosition: '50% 55%',
   },
 ];
@@ -73,7 +73,7 @@ export const AbroadSlide: React.FC<AbroadSlideProps> = ({ isSober = false }) => 
           <path
             d="M-40,145 Q460,12 1040,68"
             fill="none"
-            stroke="#66d8c1"
+            stroke="#c4a7f5"
             strokeWidth="2"
             strokeDasharray="8 8"
           />
@@ -83,17 +83,17 @@ export const AbroadSlide: React.FC<AbroadSlideProps> = ({ isSober = false }) => 
           alt=""
           animate={{ left: ['-10%', '106%'], top: ['68%', '18%'], rotate: [-14, 4] }}
           transition={{ duration: 8, repeat: Infinity, ease: 'linear' }}
-          style={{ position: 'absolute', width: 'clamp(64px, 7vw, 92px)', height: 'auto' }}
+          style={{ position: 'absolute', width: 'clamp(64px, 7vw, 92px)', height: 'auto', filter: 'hue-rotate(96deg) saturate(1.15)' }}
         />
       </div>
 
       <div style={{ position: 'relative', zIndex: 2 }}>
-        <div style={{ display: 'inline-flex', alignItems: 'center', gap: 8, color: '#66d8c1', fontWeight: 700, fontSize: '0.88rem', marginBottom: 2 }}>
+        <div style={{ display: 'inline-flex', alignItems: 'center', gap: 8, color: '#c4a7f5', fontWeight: 700, fontSize: '0.88rem', marginBottom: 2 }}>
           <Plane size={16} />
           <span>De Lima para el mundo</span>
         </div>
         <h2 className="font-display" style={{ fontSize: 'clamp(1.55rem, 4vw, 2.7rem)', fontWeight: 900, lineHeight: 1.04 }}>
-          InnovaLab en el <span style={{ color: '#66d8c1' }}>extranjero</span>
+          InnovaLab en el <span style={{ color: '#c4a7f5' }}>extranjero</span>
         </h2>
       </div>
 
@@ -123,9 +123,9 @@ export const AbroadSlide: React.FC<AbroadSlideProps> = ({ isSober = false }) => 
                 maxHeight: '24vh',
                 borderRadius: 15,
                 overflow: 'hidden',
-                border: `2px solid ${isSober ? '#66d8c1' : 'rgba(255,255,255,0.32)'}`,
+                border: `2px solid ${isSober ? '#c4a7f5' : 'rgba(255,255,255,0.32)'}`,
                 boxShadow: '0 14px 30px rgba(0,0,0,0.45)',
-                background: '#063b3b',
+                background: '#170a2e',
               }}
             >
               <img
@@ -173,7 +173,7 @@ export const AbroadSlide: React.FC<AbroadSlideProps> = ({ isSober = false }) => 
             borderRadius: 999,
             fontSize: 'clamp(0.76rem, 1.5vw, 0.88rem)',
             fontWeight: 800,
-            color: '#66d8c1',
+            color: '#c4a7f5',
           }}
         >
           ...entre otros destinos

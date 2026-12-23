@@ -50,15 +50,15 @@ export const GrantsSlide: React.FC<GrantsSlideProps> = ({
             fontSize: 'clamp(1.9rem, 4.8vw, 3.35rem)',
             fontWeight: 900,
             lineHeight: 1.02,
-            color: '#f7fffc',
+            color: '#faf7ff',
           }}
         >
           Postulamos a{' '}
-          <span style={{ color: 'rgba(247, 255, 252, 0.72)' }}>
+          <span style={{ color: 'rgba(250, 247, 255, 0.72)' }}>
             <AnimatedCounter value={grants.applied} /> grants.
           </span>
           <br />
-          <span style={{ color: '#66d8c1' }}>
+          <span style={{ color: '#c4a7f5' }}>
             Y ganamos <AnimatedCounter value={grants.won} />.
           </span>
         </motion.h2>
@@ -73,8 +73,8 @@ export const GrantsSlide: React.FC<GrantsSlideProps> = ({
               display: 'inline-block',
               padding: '5px 14px',
               borderRadius: 999,
-              background: '#66d8c1',
-              color: '#063b3b',
+              background: '#c4a7f5',
+              color: '#170a2e',
               fontSize: '0.8rem',
               fontWeight: 800,
             }}
@@ -102,8 +102,8 @@ export const GrantsSlide: React.FC<GrantsSlideProps> = ({
 
           <div>
             <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.86rem', fontWeight: 700, marginBottom: 7 }}>
-              <span style={{ color: '#66d8c1' }}>Adjudicados este año</span>
-              <span style={{ color: '#66d8c1' }}>{grants.won}</span>
+              <span style={{ color: '#c4a7f5' }}>Adjudicados este año</span>
+              <span style={{ color: '#c4a7f5' }}>{grants.won}</span>
             </div>
             <div style={{ height: 11, borderRadius: 999, background: 'rgba(255,255,255,0.14)', overflow: 'hidden' }}>
               <motion.div
@@ -113,7 +113,7 @@ export const GrantsSlide: React.FC<GrantsSlideProps> = ({
                 style={{
                   height: '100%',
                   borderRadius: 999,
-                  background: isSober ? '#66d8c1' : 'linear-gradient(90deg, #0d6c5c, #66d8c1)',
+                  background: isSober ? '#c4a7f5' : 'linear-gradient(90deg, #5b21b6, #c4a7f5)',
                 }}
               />
             </div>
@@ -155,15 +155,15 @@ export const GrantsSlide: React.FC<GrantsSlideProps> = ({
             margin: '0 auto 20px',
             borderRadius: '50%',
             background: isSober
-              ? '#66d8c1'
-              : 'linear-gradient(135deg, #66d8c1 0%, #27ba97 48%, #624683 100%)',
+              ? '#c4a7f5'
+              : 'linear-gradient(135deg, #e0aaff 0%, #c4a7f5 48%, #6d28d9 100%)',
             display: 'flex',
             flexDirection: 'column',
             alignItems: 'center',
             justifyContent: 'center',
             boxShadow: isSober
-              ? '0 0 0 10px rgba(102, 216, 193, 0.16)'
-              : '0 0 65px rgba(102, 216, 193, 0.38), inset 0 2px 14px rgba(255,255,255,0.45)',
+              ? '0 0 0 10px rgba(196, 167, 245, 0.16)'
+              : '0 0 65px rgba(196, 167, 245, 0.38), inset 0 2px 14px rgba(255,255,255,0.45)',
           }}
         >
           <span
@@ -171,13 +171,13 @@ export const GrantsSlide: React.FC<GrantsSlideProps> = ({
             style={{
               fontSize: 'clamp(2.3rem, 4.6vw, 3.1rem)',
               fontWeight: 900,
-              color: '#063b3b',
+              color: '#170a2e',
               lineHeight: 1,
             }}
           >
             <AnimatedCounter value={grants.successRate} decimals={1} suffix="%" />
           </span>
-          <span style={{ fontSize: '0.82rem', fontWeight: 800, color: '#063b3b', marginTop: 4 }}>
+          <span style={{ fontSize: '0.82rem', fontWeight: 800, color: '#170a2e', marginTop: 4 }}>
             tasa de éxito
           </span>
         </div>
@@ -187,7 +187,7 @@ export const GrantsSlide: React.FC<GrantsSlideProps> = ({
           style={{
             fontSize: 'clamp(1.6rem, 3.4vw, 2.3rem)',
             fontWeight: 900,
-            color: '#f7fffc',
+            color: '#faf7ff',
             lineHeight: 1.05,
           }}
         >

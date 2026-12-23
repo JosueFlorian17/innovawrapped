@@ -16,8 +16,8 @@ export const InnovaLogo: React.FC<InnovaLogoProps> = ({
   const iconDim = size === 'sm' ? 28 : size === 'lg' ? 48 : 36;
   const textSize = size === 'sm' ? '1.05rem' : size === 'lg' ? '1.85rem' : '1.35rem';
 
-  const hexFill = variant === 'light' ? '#ffffff' : '#093c36';
-  const emblemStroke = variant === 'light' ? '#093c36' : '#ffffff';
+  const hexFill = variant === 'light' ? '#ffffff' : '#1e0d3d';
+  const emblemStroke = variant === 'light' ? '#1e0d3d' : '#ffffff';
 
   return (
     <div
@@ -61,7 +61,7 @@ export const InnovaLogo: React.FC<InnovaLogoProps> = ({
               fontSize: textSize,
               fontWeight: 800,
               letterSpacing: '-0.03em',
-              color: variant === 'light' ? '#ffffff' : '#093c36',
+              color: variant === 'light' ? '#ffffff' : '#1e0d3d',
             }}
           >
             InnovaLab

@@ -38,7 +38,7 @@ export const TeamOverviewSlide: React.FC<TeamOverviewSlideProps> = ({
           flexDirection: 'column',
           alignItems: 'center',
           gap: 7,
-          color: '#f7fffc',
+          color: '#faf7ff',
           width: 'clamp(92px, 14vw, 132px)',
           flexShrink: 0,
         }}
@@ -63,7 +63,7 @@ export const TeamOverviewSlide: React.FC<TeamOverviewSlideProps> = ({
               height: '100%',
               borderRadius: '50%',
               overflow: 'hidden',
-              background: '#063b3b',
+              background: '#170a2e',
             }}
           >
             <img
@@ -91,7 +91,7 @@ export const TeamOverviewSlide: React.FC<TeamOverviewSlideProps> = ({
           <div
             style={{
               fontSize: 'clamp(0.62rem, 1vw, 0.72rem)',
-              color: '#66d8c1',
+              color: '#c4a7f5',
               fontWeight: 600,
               marginTop: 2,
               whiteSpace: 'nowrap',
@@ -146,8 +146,8 @@ export const TeamOverviewSlide: React.FC<TeamOverviewSlideProps> = ({
             position: 'absolute',
             inset: 0,
             background: isSober
-              ? 'linear-gradient(180deg, rgba(6,59,59,0.68) 0%, rgba(6,59,59,0.82) 100%)'
-              : 'linear-gradient(160deg, rgba(9,60,54,0.58) 0%, rgba(38,57,84,0.62) 55%, rgba(98,70,131,0.65) 100%)',
+              ? 'linear-gradient(180deg, rgba(23,10,46,0.72) 0%, rgba(23,10,46,0.86) 100%)'
+              : 'linear-gradient(160deg, rgba(23,10,46,0.62) 0%, rgba(59,29,110,0.64) 55%, rgba(109,40,217,0.66) 100%)',
           }}
         />
       </motion.div>
@@ -161,7 +161,7 @@ export const TeamOverviewSlide: React.FC<TeamOverviewSlideProps> = ({
           style={{
             fontSize: 'clamp(0.9rem, 1.9vw, 1.15rem)',
             fontWeight: 700,
-            color: '#66d8c1',
+            color: '#c4a7f5',
             marginBottom: 4,
           }}
         >
@@ -177,11 +177,11 @@ export const TeamOverviewSlide: React.FC<TeamOverviewSlideProps> = ({
             fontSize: 'clamp(1.85rem, 4.8vw, 3.2rem)',
             fontWeight: 900,
             lineHeight: 1.02,
-            color: '#f7fffc',
+            color: '#faf7ff',
             marginBottom: 'clamp(16px, 3vh, 28px)',
           }}
         >
-          Conoce al equipo <span style={{ color: '#66d8c1' }}>InnovaLab</span>
+          Conoce al equipo <span style={{ color: '#c4a7f5' }}>InnovaLab</span>
         </motion.h2>
 
         {/* Auto-scrolling 2-row showcase of all 18 circular portraits */}
